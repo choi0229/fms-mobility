@@ -1,0 +1,10 @@
+spring:
+  application:
+    name: simulator
+  main:
+    web-application-type: none
+
+simulator:
+  targets:
+    v1: http://localhost:8081/telemetry
+    v2: http://localhost:8082/telemetry

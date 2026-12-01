@@ -1,0 +1,8 @@
+// 버전과 무관한 도메인 + 탐지 로직. Spring 의존성 없이 순수 Java로 유지한다.
+plugins {
+    id 'java-library'
+}
+
+dependencies {
+    api 'org.locationtech.jts:jts-core:1.20.0'
+}

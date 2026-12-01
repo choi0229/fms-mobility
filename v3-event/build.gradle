@@ -1,0 +1,11 @@
+plugins {
+    id 'org.springframework.boot'
+}
+
+dependencies {
+    implementation project(':common')
+    implementation 'org.springframework.boot:spring-boot-starter'
+    // v3 단계에서 추가
+    // implementation 'org.springframework.kafka:spring-kafka'
+    // implementation 'org.springframework.boot:spring-boot-starter-data-mongodb-reactive'
+}

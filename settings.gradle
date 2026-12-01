@@ -1,0 +1,9 @@
+rootProject.name = 'fms-mobility'
+
+include 'common'
+include 'simulator'
+include 'v1-naive'
+include 'v2-batch'
+include 'v3-event'
+include 'viewer'
+include 'geo-bench'

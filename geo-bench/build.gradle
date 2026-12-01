@@ -1,0 +1,8 @@
+// 실험 4: 공간 질의 비교. 나중에 JMH 플러그인(me.champeau.jmh)과 h3, Redis, PostGIS 클라이언트를 추가한다.
+plugins {
+    id 'java-library'
+}
+
+dependencies {
+    implementation project(':common')
+}
