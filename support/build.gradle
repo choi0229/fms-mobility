@@ -1,0 +1,15 @@
+// 앱 모듈(v1, v2, v3, viewer)이 공유하는 Spring 공통 코드: global/exception, global/response
+// Boot 앱이 아니라 라이브러리이므로 org.springframework.boot 플러그인은 적용하지 않는다.
+plugins {
+    id 'java-library'
+}
+
+dependencies {
+    // api: support를 의존하는 앱 모듈에도 web, validation이 그대로 노출된다
+    api 'org.springframework.boot:spring-boot-starter-web'
+    api 'org.springframework.boot:spring-boot-starter-validation'
+
+    // Lombok
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+}
