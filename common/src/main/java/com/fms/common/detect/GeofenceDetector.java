@@ -1,16 +1,27 @@
 package com.fms.common.detect;
 
 import com.fms.common.geo.GeofenceIndex;
+import com.fms.common.telemetry.GpsPoint;
 import com.fms.common.telemetry.TelemetryChunk;
+import com.fms.common.trip.TripEvent;
+import com.fms.common.trip.TripEventType;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
 
 /**
- * 직전에 안에 있던 지오펜스 집합과 현재 점이 포함된 집합을 비교해 ENTER / EXIT를 만든다.
+ * 위치 데이터 한 점을 보고 주차장 진입·이탈을 판단한다.
  *
- * TODO(직접 구현):
- *  - 1차: 점마다 index.containing() 결과와 previous.insideGeofenceIds()의 차집합
- *  - 2차(실험 후): GPS 튐 대응으로 히스테리시스·체류 시간 조건 추가
+ *   직전에 안에 있던 주차장(insideGeofenceIds)과 지금 점이 들어 있는 주차장을 비교한다.
+ *   - 지금만 있는 주차장 → GEOFENCE_ENTER
+ *   - 직전에만 있던 주차장 → GEOFENCE_EXIT
+ *   - 시동이 꺼져 있으면 판단하지 않는다 (지오펜스 이벤트는 주행 중에만 발생)
+ *   - 같은 순간에 이탈과 진입이 같이 생기면 EXIT 먼저, 같은 종류는 주차장 ID 순
+ *
+ * GPS 튐 대응(히스테리시스, 체류 시간)은 실험 4-B에서 추가한다.
  */
-public class GeofenceDetector implements EventDetector {
+public class GeofenceDetector {
 
     private final GeofenceIndex index;
 
@@ -18,8 +29,23 @@ public class GeofenceDetector implements EventDetector {
         this.index = index;
     }
 
-    @Override
-    public DetectionResult detect(VehicleSnapshot previous, TelemetryChunk chunk) {
-        throw new UnsupportedOperationException("TODO: 지오펜스 진입·이탈 탐지");
+    public List<TripEvent> onPoint(VehicleSnapshot current, GpsPoint point) {
+        if(!current.ignitionOn()) {
+            return List.of();
+        }
+
+        Set<String> before = current.insideGeofenceIds();
+        Set<String> now = index.containing(point.lat(), point.lon());
+
+        List<TripEvent> events = new ArrayList<>();
+        before.stream()
+                .filter(id -> !now.contains(id))
+                .sorted()
+                .forEach(id -> events.add(new TripEvent(current.vehicleId(), TripEventType.GEOFENCE_EXIT, point.recordedAt(), id)));
+        now.stream()
+                .filter(id -> !before.contains(id))
+                .sorted()
+                .forEach(id -> events.add(new TripEvent(current.vehicleId(), TripEventType.GEOFENCE_ENTER, point.recordedAt(), id)));
+        return events;
     }
 }
