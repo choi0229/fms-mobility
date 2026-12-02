@@ -24,9 +24,11 @@ import java.util.*;
 public class TripEventDetector implements EventDetector{
 
     private final IgnitionDetector ignitionDetector;
+    private final GeofenceDetector geofenceDetector;
 
-    public TripEventDetector(IgnitionDetector ignitionDetector) {
+    public TripEventDetector(IgnitionDetector ignitionDetector, GeofenceDetector geofenceDetector) {
         this.ignitionDetector = ignitionDetector;
+        this.geofenceDetector = geofenceDetector;
     }
 
     @Override
@@ -39,13 +41,13 @@ public class TripEventDetector implements EventDetector{
         List<TripEvent> events = new ArrayList<>();
 
         for (Sample sample : timelineOf(chunk)) {
-            Optional<TripEvent> event = switch (sample) {
-                case StateSample s -> ignitionDetector.onState(current, s.state());
-                case PointSample p -> Optional.empty();
+            List<TripEvent> found = switch (sample) {
+                case StateSample s -> ignitionDetector.onState(current, s.state()).stream().toList();
+                case PointSample p -> geofenceDetector.onPoint(current, p.point());
             };
-            if (event.isPresent()) {
-                current = TripStateMachine.apply(current, event.get());
-                events.add(event.get());
+            for (TripEvent event : found) {
+                current = TripStateMachine.apply(current, event);
+                events.add(event);
             }
         }
 
