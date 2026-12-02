@@ -20,6 +20,54 @@ class SequenceVerifierTest {
     private final TripEvent end = TripEvent.of("car-1", TRIP_END, T0.plusSeconds(660));
 
     private final List<TripEvent> expected = List.of(start, enter, end);
+    private final TripEvent start2 = TripEvent.of("car-1", TRIP_START, T0.plusSeconds(3600));
+    private final TripEvent exit2 = new TripEvent("car-1", GEOFENCE_EXIT, T0.plusSeconds(3610), "parking-1");
+    private final TripEvent end2 = TripEvent.of("car-1", TRIP_END, T0.plusSeconds(4000));
+
+    private final List<TripEvent> twoTrips = List.of(start, enter, end, start2, exit2, end2);
+
+    @Test
+    void 정답이_두_트립이면_트립_수는_2다() {
+        VerificationResult result = verifier.verify(twoTrips, twoTrips);
+
+        assertThat(result.expectedTrips()).isEqualTo(2);
+        assertThat(result.tripExactMatchRate()).isEqualTo(1.0);
+    }
+
+    @Test
+    void 이벤트_하나만_빠져도_그_트립은_불일치다() {
+        VerificationResult result = verifier.verify(twoTrips, List.of(start, enter, end, start2, end2));
+
+        assertThat(result.perfectTrips()).isEqualTo(1);
+        assertThat(result.tripExactMatchRate()).isEqualTo(0.5);
+    }
+
+    @Test
+    void 트립_안의_순서가_바뀌면_불일치다() {
+        VerificationResult result = verifier.verify(twoTrips, List.of(start, end, enter, start2, exit2, end2));
+
+        assertThat(result.perfectTrips()).isEqualTo(1);
+    }
+
+    @Test
+    void 트립_안의_오탐은_불일치이고_정밀도를_낮춘다() {
+        TripEvent ghost = new TripEvent("car-1", GEOFENCE_EXIT, T0.plusSeconds(30), "parking-9");
+
+        VerificationResult result = verifier.verify(twoTrips, List.of(start, ghost, enter, end, start2, exit2, end2));
+
+        assertThat(result.perfectTrips()).isEqualTo(1);
+        assertThat(result.precision()).isEqualTo(6.0 / 7);
+        assertThat(result.recall()).isEqualTo(1.0);
+    }
+
+    @Test
+    void 끝나지_않은_마지막_트립도_트립으로_센다() {
+        VerificationResult result = verifier.verify(List.of(start, enter), List.of(start, enter));
+
+        assertThat(result.expectedTrips()).isEqualTo(1);
+        assertThat(result.perfectTrips()).isEqualTo(1);
+    }
+
 
     @Test
     void 정답과_같으면_오류가_없다() {
