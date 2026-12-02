@@ -1,19 +1,26 @@
 package com.fms.common.detect;
 
-import com.fms.common.telemetry.TelemetryChunk;
+import com.fms.common.telemetry.VehicleState;
+import com.fms.common.trip.TripEvent;
+import com.fms.common.trip.TripEventType;
+
+import java.util.Optional;
 
 /**
- * 시동 OFF → ON 이면 TRIP_START, ON → OFF 이면 TRIP_END.
+ * 상태 데이터 한 점을 보고 시동 변화를 판단한다.
+ * 직전 상태와 시동 값이 다르면 OFF → ON 은 TRIP_START, ON → OFF 는 TRIP_END. 같으면 이벤트 없음.
  *
- * TODO(직접 구현):
- *  - chunk.states()를 recordedAt 순으로 훑으며 직전 상태와 비교
- *  - 묶음 안에서 ON/OFF가 여러 번 바뀌면 이벤트도 여러 개
- *  - 이미 처리한 묶음(chunkSeq <= previous.lastChunkSeq())이 다시 오면? → v1에서는 일부러 처리하지 않고 문제를 재현한다
+ * 묶음 전체가 아니라 한 점씩 판단하는 이유: 위치 데이터와 시간순으로 섞어서 처리해야
+ * "시동 ON 상태에서 주차장 진입" 같은 조합을 올바르게 판정할 수 있다. (TripEventDetector 참고)
  */
-public class IgnitionDetector implements EventDetector {
+public class IgnitionDetector {
 
-    @Override
-    public DetectionResult detect(VehicleSnapshot previous, TelemetryChunk chunk) {
-        throw new UnsupportedOperationException("TODO: 시동 이벤트 탐지");
+    public Optional<TripEvent> onState(VehicleSnapshot current, VehicleState state) {
+        if (state.ignitionOn() == current.ignitionOn()) {
+            return Optional.empty();
+        }
+
+        TripEventType type = state.ignitionOn() ? TripEventType.TRIP_START : TripEventType.TRIP_END;
+        return Optional.of(TripEvent.of(current.vehicleId(), type, state.recordedAt()));
     }
 }
