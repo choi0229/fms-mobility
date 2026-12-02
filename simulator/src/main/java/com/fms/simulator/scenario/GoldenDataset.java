@@ -11,7 +11,7 @@ import java.util.List;
  *   - ground-truth.jsonl : TripEvent 한 줄씩 (SequenceVerifier 정답)
  */
 public record GoldenDataset(
-        long seed,
+        GoldenManifest manifest,
         List<TelemetryChunk> chunks,
         List<TripEvent> groundTruth
 ) {
