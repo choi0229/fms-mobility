@@ -1,5 +1,8 @@
 package com.fms.simulator;
 
+import com.fms.common.trip.TripEvent;
+import com.fms.common.verify.SequenceVerifier;
+import com.fms.common.verify.VerificationResult;
 import com.fms.simulator.chaos.ChaosOptions;
 import com.fms.simulator.chaos.ChaosPlan;
 import com.fms.simulator.chaos.ChaosPlanner;
@@ -20,6 +23,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
 import java.nio.file.Path;
+import java.util.List;
 
 /**
  * 실행 예
@@ -33,10 +37,12 @@ public class SimulatorRunner implements ApplicationRunner {
     private static final Logger log = LoggerFactory.getLogger(SimulatorRunner.class);
 
     private final Environment environment;
+    private final RestClient restClient;
     private final GoldenDatasetFiles files = new GoldenDatasetFiles();
 
-    public SimulatorRunner(Environment environment) {
+    public SimulatorRunner(Environment environment, RestClient.Builder restClientBuilder) {
         this.environment = environment;
+        this.restClient = restClientBuilder.build();
     }
 
     @Override
@@ -45,6 +51,7 @@ public class SimulatorRunner implements ApplicationRunner {
         switch (mode) {
             case "generate" -> generate(args);
             case "replay" -> replay(args);
+            case "experiment" -> experiment(args);
             default -> log.info("--mode=generate 또는 --mode=replay 를 지정하세요");
         }
     }
@@ -72,7 +79,7 @@ public class SimulatorRunner implements ApplicationRunner {
                 : ChaosOptions.off();
 
         ChaosPlan plan = new ChaosPlanner().plan(dataset.chunks(), chaos);
-        Replayer replayer = new Replayer(new HttpEmitter(RestClient.create(), url), Sleeper.REAL);
+        Replayer replayer = new Replayer(new HttpEmitter(restClient, url), Sleeper.REAL);
         ReplayReport report = replayer.replay(plan, speed, concurrency);
 
         log.info("[replay] target={}, chaos={}, concurrency={}, speed={}, reordered={}/{}, sent={}, failed={}, elapsed={}ms",
@@ -82,5 +89,47 @@ public class SimulatorRunner implements ApplicationRunner {
 
     private String option(ApplicationArguments args, String name, String defaultValue) {
         return args.containsOption(name) ? args.getOptionValues(name).get(0) : defaultValue;
+    }
+
+    /**
+     * 초기화 → 재생 → 결과 수집 → 채점. 결과표 한 줄(마크다운)을 출력한다.
+     * 예: --mode=experiment --in=data/golden/seed42 --target=v1 --chaos=reordered --concurrency=8 --speed=100
+     */
+    private void experiment(ApplicationArguments args) throws InterruptedException {
+        GoldenDataset dataset = files.read(Path.of(option(args, "in", "data/golden/seed42")));
+        String target = option(args, "target", "v1");
+        String url = environment.getRequiredProperty("simulator.targets." + target);
+        String admin = environment.getRequiredProperty("simulator.admin." + target);
+        double speed = Double.parseDouble(option(args, "speed",  "100"));
+        int concurrency = Integer.parseInt(option(args, "concurrency", "1"));
+        String chaosName = option(args, "chaos", "off");
+        long chaosSeed = Long.parseLong(option(args, "chaos-seed", "1"));
+        ChaosOptions chaos = "reordered".equals(chaosName) ? ChaosOptions.reordered(chaosSeed) : ChaosOptions.off();
+
+        restClient.delete().uri(admin + "/reset").retrieve().toBodilessEntity();
+
+        ChaosPlan plan = new ChaosPlanner().plan(dataset.chunks(), chaos);
+        ReplayReport report = new Replayer(new HttpEmitter(restClient, url), Sleeper.REAL)
+                .replay(plan, speed, concurrency);
+
+        EventsResponse response = restClient.get().uri(admin + "/events").retrieve().body(EventsResponse.class);
+        List<TripEvent> actual = response == null || response.data() == null ? List.of() : response.data();
+        VerificationResult result = new SequenceVerifier().verify(dataset.groundTruth(), actual);
+
+        log.info("| 조건 | 역순 도착 | 전송 실패 | 누락률 | 중복률 | 순서 오류율 | 오탐 | Precision | Recall | 트립 완전 일치율 |");
+        log.info("| {} + c{} (x{}) | {}/{} | {} | {} | {} | {} | {} | {} | {} | {} |",
+                chaosName, concurrency, speed,
+                plan.reorderedCount(), plan.deliveries().size(), report.failed(),
+                percent(result.missingRate()), percent(result.duplicateRate()), percent(result.outOfOrderRate()),
+                result.unexpected(), percent(result.precision()), percent(result.recall()),
+                percent(result.tripExactMatchRate()));
+    }
+
+    private static String percent(double ratio) {
+        return String.format("%.1f%%", ratio * 100);
+    }
+
+    // v1의 ApiResponse<List<TripEvent>> 중 data만 읽는다
+    record EventsResponse(List<TripEvent> data) {
     }
 }
