@@ -1,6 +1,7 @@
 package com.fms.simulator.scenario;
 
 import com.fms.common.geo.BruteForceGeofenceIndex;
+import com.fms.common.geo.GeoMath;
 import com.fms.common.geo.GeofenceIndex;
 import com.fms.common.geo.ParkingLot;
 import com.fms.common.telemetry.Protocol;
@@ -79,8 +80,8 @@ public class ScenarioGenerator {
     private double[] pointArround(ParkingLot lot, Random random) {
         double distance = between(random, MIN_DISTANCE_METERS, MAX_DISTANCE_METERS);
         double angle = random.nextDouble() * 2 * Math.PI;
-        double lat = lot.lat() + com.fms.common.geo.GeoMath.metersToLat(distance * Math.sin(angle));
-        double lon = lot.lon() + com.fms.common.geo.GeoMath.metersToLon(distance * Math.cos(angle), lot.lat());
+        double lat = lot.lat() + GeoMath.metersToLat(distance * Math.sin(angle));
+        double lon = lot.lon() + GeoMath.metersToLon(distance * Math.cos(angle), lot.lat());
         return new double[]{lat, lon};
     }
 
