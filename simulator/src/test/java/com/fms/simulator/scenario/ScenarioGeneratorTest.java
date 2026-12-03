@@ -6,6 +6,7 @@ import com.fms.common.detect.IgnitionDetector;
 import com.fms.common.detect.TripEventDetector;
 import com.fms.common.detect.VehicleSnapshot;
 import com.fms.common.geo.BruteForceGeofenceIndex;
+import com.fms.common.geo.ParkingLot;
 import com.fms.common.telemetry.TelemetryChunk;
 import com.fms.common.trip.TripEvent;
 import com.fms.common.verify.SequenceVerifier;

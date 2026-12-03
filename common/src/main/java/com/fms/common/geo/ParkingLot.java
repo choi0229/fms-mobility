@@ -1,7 +1,5 @@
-package com.fms.simulator.scenario;
+package com.fms.common.geo;
 
-import com.fms.common.geo.BruteForceGeofenceIndex;
-import com.fms.common.geo.Geofence;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.GeometryFactory;
 import org.locationtech.jts.geom.PrecisionModel;
