@@ -39,3 +39,7 @@ docker compose up -d redis
 ## 결정 기록
 
 구현하면서 정한 규칙과 이유를 여기 3줄씩 남긴다. (예: 이벤트 동일성 기준, 오류율 분모, ENTER 뒤 TRIP_END 허용 여부)
+
+### 골든 데이터셋 생성
+./gradlew :simulator:bootRun --args='--mode=generate --vehicles=10 --seed=42 --out=data/golden/seed42'
+# → simulator/data/golden/seed42/ (git에 포함하지 않음, 같은 seed면 항상 같은 데이터)
