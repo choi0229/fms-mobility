@@ -1,4 +1,4 @@
-package com.fms.simulator.scenario;
+package com.fms.common.geo;
 
 /**
  * 짧은 거리(수 km)용 근사 계산. 위도 1도 ≈ 111.32km, 경도 1도는 위도에 따라 cos(위도)만큼 줄어든다.
@@ -6,21 +6,21 @@ package com.fms.simulator.scenario;
  */
 public class GeoMath {
 
-    static final double METERS_PER_DEGREE_LAT = 111_320.0;
+    public static final double METERS_PER_DEGREE_LAT = 111_320.0;
 
     private GeoMath() {
 
     }
 
-    static double metersToLat(double meters) {
+    public static double metersToLat(double meters) {
         return meters / METERS_PER_DEGREE_LAT;
     }
 
-    static double metersToLon(double meters, double atLat) {
+    public static double metersToLon(double meters, double atLat) {
         return meters / (METERS_PER_DEGREE_LAT * Math.cos(Math.toRadians(atLat)));
     }
 
-    static double distanceMeters(double lat1, double lon1, double lat2, double lon2) {
+    public static double distanceMeters(double lat1, double lon1, double lat2, double lon2) {
         double dy = (lat2 - lat1) * METERS_PER_DEGREE_LAT;
         double dx = (lon2 - lon1) * METERS_PER_DEGREE_LAT * Math.cos(Math.toRadians((lat1 + lat2) / 2));
         return Math.sqrt(dx * dx + dy * dy);
