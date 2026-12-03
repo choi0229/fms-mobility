@@ -40,5 +40,10 @@ out/
 .env
 
 ### QueryDSL ###
-/src/main/generated/.DS_Store
+/src/main/generated/
+
+### macOS ###
+.DS_Store
+
+### 실험 데이터 (seed로 재생성 가능) ###
 data/
