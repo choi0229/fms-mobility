@@ -1,8 +1,18 @@
 services:
   redis:
     image: redis:7
+    container_name: fms-redis
     ports:
       - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - fms-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      retries: 5
+      start_period: 5s
 
   # v1-naive를 여러 인스턴스로 띄울 때(동시 처리 재현) 주석을 푼다. 먼저 ./gradlew :v1-naive:bootBuildImage
   # v1:
@@ -10,12 +20,23 @@ services:
   #   profiles: ["v1"]
   #   environment:
   #     SPRING_DATA_REDIS_HOST: redis
+  #   depends_on:
+  #     redis:
+  #       condition: service_healthy
+  #   networks:
+  #     - fms-network
   #   deploy:
   #     replicas: 2
 
-  # 단계가 진행되면 추가
-  # postgres:  (v2, geo-bench)  image: postgis/postgis:16-3.4
-  # kafka:     (v3)             image: apache/kafka:3.8.0
-  # mongo:     (v3)             image: mongo:7
-  # osrm:      (데이터 생성)     image: osrm/osrm-backend
+  # 단계가 진행되면 추가 (sparta-ecommerce의 설정을 참고)
+  # postgres:  (v2, geo-bench)  image: postgis/postgis:16-3.4, healthcheck pg_isready
+  # kafka:     (v3)             zookeeper + cp-kafka:7.3.0, PLAINTEXT://localhost:9092 / INTERNAL://kafka:29092
   # prometheus, grafana        (측정)
+
+networks:
+  fms-network:
+    driver: bridge
+
+volumes:
+  redis_data:
+    driver: local
