@@ -1,5 +1,6 @@
 package com.fms.simulator.scenario;
 
+import com.fms.common.geo.GeoMath;
 import com.fms.common.geo.GeofenceIndex;
 import com.fms.common.telemetry.GpsPoint;
 import com.fms.common.telemetry.Protocol;
@@ -69,7 +70,7 @@ public class VehicleTrack {
     void driveTo(double targetLat, double targetLon, double speedKmh) {
         double startLat = lat;
         double startLon = lon;
-        double distance = com.fms.common.geo.GeoMath.distanceMeters(startLat, startLon, targetLat, targetLon);
+        double distance = GeoMath.distanceMeters(startLat, startLon, targetLat, targetLon);
         double metersPerSecond = speedKmh / 3.6;
         int steps = Math.max(1, (int) Math.ceil(distance / metersPerSecond));
         for (int step = 1; step <= steps; step++) {
