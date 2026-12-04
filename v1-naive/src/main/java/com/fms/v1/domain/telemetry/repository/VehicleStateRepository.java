@@ -10,6 +10,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
+import java.util.Set;
 
 // 차량별 직전 상태. 키: v1:state:{vehicleId}, 값: VehicleSnapshot JSON
 @Repository
@@ -38,6 +39,17 @@ public class VehicleStateRepository {
             redisTemplate.opsForValue().set(KEY_PREFIX + snapshot.vehicleId(), objectMapper.writeValueAsString(snapshot));
         } catch (JsonProcessingException e) {
             throw new DomainException(DomainExceptionCode.JSON_PROCESSING_ERROR);
+        }
+    }
+
+    /**
+     * 모든 차량 상태 삭제 (실험 초기화용).
+     * KEYS는 Redis를 막으므로 운영에서는 SCAN을 써야 한다. 실험 데이터는 수십 개라 그대로 쓴다.
+     */
+    public void deleteAll() {
+        Set<String> keys = redisTemplate.keys(KEY_PREFIX + "*");
+        if (keys != null && !keys.isEmpty()) {
+            redisTemplate.delete(keys);
         }
     }
 }
