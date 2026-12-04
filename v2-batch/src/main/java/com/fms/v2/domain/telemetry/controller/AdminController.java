@@ -1,0 +1,24 @@
+package com.fms.v2.domain.telemetry.controller;
+
+import com.fms.support.global.response.ApiResponse;
+import com.fms.v2.domain.telemetry.repository.TelemetryChunkRecordRepository;
+import com.fms.v2.domain.telemetry.service.AdminService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+// 실험용: 초기화. 이벤트 조회(/events)와 남은 묶음 처리(/flush)는 배치 탐지 단계에서 추가한다.
+@RestController
+@RequestMapping("/admin")
+@RequiredArgsConstructor
+public class AdminController {
+
+    private final AdminService adminService;
+
+    @DeleteMapping("/reset")
+    public ApiResponse<Void> reset() {
+        adminService.reset();
+        return ApiResponse.ok();
+    }
+}
