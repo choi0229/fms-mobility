@@ -10,7 +10,6 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
-import java.util.Set;
 
 // 탐지된 이벤트 목록. 키: v1:events (발행 순서대로 오른쪽에 추가)
 @Repository
@@ -39,11 +38,8 @@ public class TripEventRepository {
     }
 
     // 실험 사이 초기화용. KEYS는 Redis를 막으므로 운영 환경에서는 SCAN을 써야 한다.
-    public void deleteAllV1Keys() {
-        Set<String> keys = redisTemplate.keys("v1:*");
-        if (keys != null && !keys.isEmpty()) {
-            redisTemplate.delete(keys);
-        }
+    public void deleteAll() {
+        redisTemplate.delete(EVENTS_KEY);
     }
 
     private String write(TripEvent event) {

@@ -2,7 +2,7 @@ package com.fms.v1.domain.telemetry.controller;
 
 import com.fms.common.trip.TripEvent;
 import com.fms.support.global.response.ApiResponse;
-import com.fms.v1.domain.telemetry.repository.TripEventRepository;
+import com.fms.v1.domain.telemetry.service.AdminService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,16 +17,16 @@ import java.util.List;
 @RequiredArgsConstructor
 public class AdminController {
 
-    private final TripEventRepository tripEventRepository;
+    private final AdminService adminService;
 
     @GetMapping("/events")
     public ApiResponse<List<TripEvent>> events() {
-        return ApiResponse.ok(tripEventRepository.findAll());
+        return ApiResponse.ok(adminService.events());
     }
 
     @DeleteMapping("/reset")
     public ApiResponse<Void> reset() {
-        tripEventRepository.deleteAllV1Keys();
+        adminService.reset();
         return ApiResponse.ok();
     }
 }
