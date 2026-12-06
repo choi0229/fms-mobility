@@ -68,4 +68,21 @@ public interface TelemetryChunkRecordRepository extends JpaRepository<TelemetryC
         Double getP50();
         Double getP99();
     }
+
+    @Query(value = """
+        select processed_by as instanceId,
+            count(*) as chunks,
+            count(distinct vehicle_id) as vehicles
+        from telemetry_chunk
+        where status = 'PROCESSED'
+        group by processed_by
+        order by processed_by
+    """, nativeQuery = true)
+    List<InstanceShare> findShareByInstance();
+
+    interface InstanceShare {
+        String getInstanceId();
+        Long getChunks();
+        Long getVehicles();
+    }
 }

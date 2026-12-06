@@ -50,13 +50,18 @@ public class TelemetryChunkRecord {
     @Column(name = "processed_at")
     Instant processedAt;
 
-    public void markProcessed(Instant now) {
+    @Column(name = "processed_by")
+    String processedBy;
+
+    public void markProcessed(Instant now, String instanceId) {
         this.status = ChunkStatus.PROCESSED;
         this.processedAt = now;
+        this.processedBy = instanceId;
     }
 
-    public void markLate(Instant now) {
+    public void markLate(Instant now, String instanceId) {
         this.status = ChunkStatus.LATE;
         this.processedAt = now;
+        this.processedBy = instanceId;
     }
 }
