@@ -2,6 +2,7 @@ package com.fms.v2.domain.detection.scheduler;
 
 import com.fms.v2.domain.detection.service.BatchResult;
 import com.fms.v2.domain.detection.service.DetectionService;
+import com.fms.v2.domain.detection.service.RunResult;
 import com.fms.v2.domain.telemetry.repository.TelemetryChunkRecordRepository;
 import com.fms.v2.global.config.BatchProperties;
 import lombok.RequiredArgsConstructor;
@@ -32,9 +33,10 @@ public class DetectionJob {
             return;
         }
         Instant watermark = maxRecordedAt.get().minus(properties.allowedLateness());
-        BatchResult result = detectionService.runOnce(watermark);
+        RunResult result = detectionService.runOnce(watermark);
         if (result.processed() > 0 || result.late() > 0) {
-            log.info("[batch] watermark={}, processed={}, late={}", watermark, result.processed(), result.late());
+            log.info("[batch] watermark={}, processed={}, late={}, skipped={}, failed={}",
+                    watermark, result.processed(), result.late(), result.skipped(), result.failed());
         }
     }
 }

@@ -30,3 +30,8 @@ v2:
   batch:
     interval-ms: 1000          # 배치 실행 간격 (벽시계)
     allowed-lateness: 3s       # 허용 지연 (이벤트 시간)
+    instance-id: v2-a
+  lock:
+    enabled: false
+    lease-time: 30s
+    redis-address: redis://localhost:6379
