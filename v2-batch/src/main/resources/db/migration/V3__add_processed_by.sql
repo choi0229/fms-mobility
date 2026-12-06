@@ -1,0 +1,1 @@
+ALTER TABLE telemetry_chunk ADD COLUMN processed_by VARCHAR(32);

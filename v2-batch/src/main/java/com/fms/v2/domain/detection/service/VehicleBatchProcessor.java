@@ -10,6 +10,7 @@ import com.fms.v2.domain.detection.repository.TripEventRecordRepository;
 import com.fms.v2.domain.detection.repository.VehicleStateRecordRepository;
 import com.fms.v2.domain.telemetry.entity.TelemetryChunkRecord;
 import com.fms.v2.domain.telemetry.repository.TelemetryChunkRecordRepository;
+import com.fms.v2.global.config.BatchProperties;
 import com.fms.v2.global.enums.ChunkStatus;
 import com.fms.v2.global.util.JsonConverter;
 import lombok.RequiredArgsConstructor;
@@ -35,6 +36,7 @@ public class VehicleBatchProcessor {
     private final VehicleStateRecordRepository stateRepository;
     private final TripEventRecordRepository eventRepository;
     private final JsonConverter json;
+    private final BatchProperties batchProperties;
 
     @Transactional
     public BatchResult process(String vehicleId, Instant watermark, Instant now) {
@@ -44,12 +46,15 @@ public class VehicleBatchProcessor {
                 : json.read(stateRecord.getSnapshot(), VehicleSnapshot.class);
 
         List<TelemetryChunkRecord> chunks = chunkRepository.findByVehicleIdAndStatusAndLastRecordedAtLessThanEqualOrderByFirstRecordedAtAsc(vehicleId, ChunkStatus.PENDING, watermark);
+        if (chunks.isEmpty()) {
+            return new BatchResult(0, 0);
+        }
 
         int processed = 0;
         int late = 0;
         for (TelemetryChunkRecord record : chunks) {
             if (isLate(record, state)) {
-                record.markLate(now);
+                record.markLate(now, batchProperties.instanceId());
                 late++;
                 continue;
             }
@@ -60,7 +65,7 @@ public class VehicleBatchProcessor {
                     .map(event -> TripEventRecord.detected(event, now))
                     .toList());
             state = result.nextSnapshot();
-            record.markProcessed(now);
+            record.markProcessed(now, batchProperties.instanceId());
             processed++;
         }
 

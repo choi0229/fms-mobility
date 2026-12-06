@@ -11,6 +11,7 @@ import java.time.Duration;
 @ConfigurationProperties(prefix = "v2.batch")
 public record BatchProperties(
         long intervalMs,
-        Duration allowedLateness
+        Duration allowedLateness,
+        String instanceId
 ) {
 }
