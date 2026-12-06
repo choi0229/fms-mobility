@@ -58,6 +58,6 @@ public class DetectionService {
                 log.warn("[batch] vehicle {} failed: {}", vehicleId, e.getMessage());
             }
         }
-        return new RunResult(processed, late, skipped, failed);
+        return new RunResult(vehicleIds.size(), processed, late, skipped, failed);
     }
 }

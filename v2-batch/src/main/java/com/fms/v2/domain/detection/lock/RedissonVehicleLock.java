@@ -16,6 +16,7 @@ public class RedissonVehicleLock implements VehicleLock{
     static final String KEY_PREFIX = "v2:lock:vehicle:";
 
     final RedissonClient redissonClient;
+    final Duration waitTime;
     final Duration leaseTime;
 
     @Override
@@ -23,7 +24,7 @@ public class RedissonVehicleLock implements VehicleLock{
         RLock lock = redissonClient.getLock(KEY_PREFIX + vehicleId);
         boolean acquired;
         try {
-            acquired = lock.tryLock(0, leaseTime.toMillis(), TimeUnit.MILLISECONDS);
+            acquired = lock.tryLock(waitTime.toMillis(), leaseTime.toMillis(), TimeUnit.MILLISECONDS);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return false;

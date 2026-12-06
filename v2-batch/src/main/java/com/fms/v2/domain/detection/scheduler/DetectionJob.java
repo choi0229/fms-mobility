@@ -33,10 +33,13 @@ public class DetectionJob {
             return;
         }
         Instant watermark = maxRecordedAt.get().minus(properties.allowedLateness());
+        long start = System.nanoTime();
         RunResult result = detectionService.runOnce(watermark);
-        if (result.processed() > 0 || result.late() > 0) {
-            log.info("[batch] watermark={}, processed={}, late={}, skipped={}, failed={}",
-                    watermark, result.processed(), result.late(), result.skipped(), result.failed());
+        long elapsedMs = (System.nanoTime() - start) / 1_000_000;
+        if (result.vehicles() > 0) {
+            log.info("[batch] {} watermark={}, vehicles={}, processed={}, late={}, skipped={}, failed={}, elapsed={}ms",
+                    properties.instanceId(), watermark, result.vehicles(),
+                    result.processed(), result.late(), result.skipped(), result.failed(), elapsedMs);
         }
     }
 }

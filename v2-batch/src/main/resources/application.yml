@@ -33,5 +33,6 @@ v2:
     instance-id: v2-a
   lock:
     enabled: false
+    wait-time: 0s
     lease-time: 30s
     redis-address: redis://localhost:6379

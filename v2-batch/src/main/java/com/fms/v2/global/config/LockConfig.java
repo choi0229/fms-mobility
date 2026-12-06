@@ -26,7 +26,7 @@ public class LockConfig {
     @Bean
     @ConditionalOnProperty(prefix = "v2.lock", name = "enabled", havingValue = "true")
     public VehicleLock redissonVehicleLock(RedissonClient redissonClient, LockProperties properties) {
-        return new RedissonVehicleLock(redissonClient, properties.leaseTime());
+        return new RedissonVehicleLock(redissonClient, properties.waitTime(), properties.leaseTime());
     }
 
     @Bean
