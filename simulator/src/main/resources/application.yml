@@ -10,3 +10,6 @@ simulator:
     v2: http://localhost:8082/telemetry
   admin:
     v1: http://localhost:8081/admin
+    v2: http://localhost:8082/admin
+  flush:
+    v2: true        # 배치 방식은 재생 후 남은 묶음을 처리해야 한다

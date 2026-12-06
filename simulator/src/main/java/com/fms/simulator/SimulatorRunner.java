@@ -112,6 +112,12 @@ public class SimulatorRunner implements ApplicationRunner {
         ReplayReport report = new Replayer(new HttpEmitter(restClient, url), Sleeper.REAL)
                 .replay(plan, speed, concurrency);
 
+        if (environment.getProperty("simulator.flush." + target, Boolean.class, false)) {
+            restClient.post().uri(admin + "/flush").retrieve().toBodilessEntity();
+            String stats = restClient.get().uri(admin + "/stats").retrieve().body(String.class);
+            log.info("[{}] chunk status: {}", target, stats);
+        }
+
         EventsResponse response = restClient.get().uri(admin + "/events").retrieve().body(EventsResponse.class);
         List<TripEvent> actual = response == null || response.data() == null ? List.of() : response.data();
         VerificationResult result = new SequenceVerifier().verify(dataset.groundTruth(), actual);
