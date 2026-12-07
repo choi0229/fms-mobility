@@ -4,8 +4,22 @@ plugins {
 
 dependencies {
     implementation project(':common')
-    implementation 'org.springframework.boot:spring-boot-starter'
-    // v3 단계에서 추가
-    // implementation 'org.springframework.kafka:spring-kafka'
-    // implementation 'org.springframework.boot:spring-boot-starter-data-mongodb-reactive'
+    implementation project(':support')
+
+    // 메시징
+    implementation 'org.springframework.kafka:spring-kafka'
+
+    // DB
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    runtimeOnly 'org.postgresql:postgresql'
+    implementation 'org.flywaydb:flyway-core'
+    implementation 'org.flywaydb:flyway-database-postgresql'
+
+    // 측정
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    runtimeOnly 'io.micrometer:micrometer-registry-prometheus'
+
+    // Lombok
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
 }

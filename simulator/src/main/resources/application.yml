@@ -4,12 +4,25 @@ spring:
   main:
     web-application-type: none
 
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      properties:
+        enable.idempotence: true   # 재시도해도 중복·순서 뒤바뀜 없이 한 번만 기록
+
 simulator:
   targets:
     v1: http://localhost:8081/telemetry
     v2: http://localhost:8082/telemetry
+    v3: kafka:telemetry            # kafka:{토픽}
   admin:
     v1: http://localhost:8081/admin
     v2: http://localhost:8082/admin
+    v3: http://localhost:8083/admin
   flush:
     v2: true        # 배치 방식은 재생 후 남은 묶음을 처리해야 한다
+  await:
+    v3: true        # 비동기 처리는 보낸 수만큼 처리될 때까지 기다린다
