@@ -6,6 +6,6 @@ dependencies {
     implementation project(':common')
     // RestClient(HttpEmitter)와 Jackson(골든 파일 JSONL)을 쓰기 위해 web 스타터를 쓰고, 서버는 띄우지 않는다.
     implementation 'org.springframework.boot:spring-boot-starter-web'
-    // v3 단계에서 KafkaEmitter를 만들 때 추가
-    // implementation 'org.springframework.kafka:spring-kafka'
+    // v3: 묶음을 Kafka로 직접 보낸다 (KafkaEmitter)
+    implementation 'org.springframework.kafka:spring-kafka'
 }
