@@ -45,4 +45,6 @@ public interface ChunkLogRecordRepository extends JpaRepository<ChunkLogRecord, 
         Long getVehicles();
         String getPartitions();
     }
+
+    boolean existsByVehicleIdAndChunkSeq(String vehicleId, Long chunkSeq);
 }

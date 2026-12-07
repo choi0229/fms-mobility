@@ -1,9 +1,6 @@
 package com.fms.v3.domain.detection.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -32,6 +29,10 @@ public class VehicleStateRecord {
 
     @Column(name = "updated_at", nullable = false)
     Instant updatedAt;
+
+    @Version
+    @Column(name = "version", nullable = false)
+    Long version;
 
     public static VehicleStateRecord of(String vehicleId, String snapshotJson, Instant now) {
         VehicleStateRecord record = new VehicleStateRecord();
