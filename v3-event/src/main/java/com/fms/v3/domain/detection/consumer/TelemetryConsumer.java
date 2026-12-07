@@ -9,7 +9,9 @@ import com.fms.v3.global.util.ProcessingStats;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
@@ -31,7 +33,15 @@ public class TelemetryConsumer {
     public void onMessage(ConsumerRecord<String, String> record) {
         TelemetryChunk chunk = json.read(record.value(), TelemetryChunk.class);
         ChunkMeta meta = new ChunkMeta(record.partition(), record.offset(), Instant.ofEpochMilli(record.timestamp()));
-        ProcessOutcome outcome = processor.process(chunk, meta);
+        ProcessOutcome outcome;
+        try {
+            outcome = processor.process(chunk, meta);
+        } catch (DataIntegrityViolationException | ObjectOptimisticLockingFailureException e) {
+            log.warn("[conflict] {}#{} partition={} offset={} {} → rollback, retry",
+                    chunk.vehicleId(), chunk.chunkSeq(), record.partition(), record.offset(),
+                    e.getClass().getSimpleName());
+            throw e;
+        }
         if (outcome == ProcessOutcome.DUPLICATE) {
             processingStats.duplicateSkipped();
             log.info("[dedup] skip {}#{} partition={} offset={}",

@@ -12,6 +12,7 @@ import com.fms.v3.domain.detection.repository.ChunkLogRecordRepository;
 import com.fms.v3.domain.detection.repository.TripEventRecordRepository;
 import com.fms.v3.domain.detection.repository.VehicleStateRecordRepository;
 import com.fms.v3.global.config.V3Properties;
+import com.fms.v3.global.util.FaultInjector;
 import com.fms.v3.global.util.JsonConverter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -37,6 +38,7 @@ public class ChunkProcessor {
     private final ChunkLogRecordRepository chunkLogRepository;
     private final JsonConverter json;
     private final V3Properties properties;
+    private final FaultInjector faultInjector;
 
     @Transactional
     public ProcessOutcome process(TelemetryChunk chunk, ChunkMeta meta) {
@@ -46,6 +48,7 @@ public class ChunkProcessor {
         Instant now = Instant.now();
 
         VehicleStateRecord stateRecord = stateRepository.findById(chunk.vehicleId()).orElse(null);
+        faultInjector.pauseIfTarget(chunk.vehicleId(), chunk.chunkSeq());
         VehicleSnapshot state = stateRecord == null
                 ? VehicleSnapshot.initial(chunk.vehicleId())
                 : json.read(stateRecord.getSnapshot(), VehicleSnapshot.class);

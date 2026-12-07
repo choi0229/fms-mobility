@@ -46,3 +46,6 @@ v3:
   instance-id: v3-a
   topic: telemetry
   partitions: 6
+  fault:
+    pause-at-count: 0
+    pause-duration: 0s
