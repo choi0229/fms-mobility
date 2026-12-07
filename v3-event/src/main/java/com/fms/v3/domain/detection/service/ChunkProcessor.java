@@ -24,6 +24,8 @@ import java.time.Instant;
  *
  * v3-A는 순서 보정을 하지 않는다. 같은 차량은 같은 파티션 → 같은 스레드에서 처리되므로 동시 처리는 없지만,
  * 역순으로 도착한 묶음은 그대로 처리한다 (재정렬은 v3-B).
+ *  멱등: 이미 처리한 (vehicleId, chunkSeq)는 DUPLICATE로 건너뛴다.
+ *       경합으로 검사를 통과해도 chunk_log UNIQUE와 vehicle_state @Version이 트랜잭션 전체를 롤백시킨다.
  */
 @Service
 @RequiredArgsConstructor
@@ -37,7 +39,10 @@ public class ChunkProcessor {
     private final V3Properties properties;
 
     @Transactional
-    public void process(TelemetryChunk chunk, ChunkMeta meta) {
+    public ProcessOutcome process(TelemetryChunk chunk, ChunkMeta meta) {
+        if (chunkLogRepository.existsByVehicleIdAndChunkSeq(chunk.vehicleId(), chunk.chunkSeq())) {
+            return ProcessOutcome.DUPLICATE;
+        }
         Instant now = Instant.now();
 
         VehicleStateRecord stateRecord = stateRepository.findById(chunk.vehicleId()).orElse(null);
@@ -60,5 +65,6 @@ public class ChunkProcessor {
         chunkLogRepository.save(ChunkLogRecord.processed(
                 chunk.vehicleId(), chunk.chunkSeq(), meta, now, properties.instanceId()
         ));
+        return ProcessOutcome.PROCESSED;
     }
 }

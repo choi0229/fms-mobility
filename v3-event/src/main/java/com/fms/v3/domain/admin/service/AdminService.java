@@ -5,6 +5,7 @@ import com.fms.v3.domain.detection.entity.TripEventRecord;
 import com.fms.v3.domain.detection.repository.ChunkLogRecordRepository;
 import com.fms.v3.domain.detection.repository.TripEventRecordRepository;
 import com.fms.v3.domain.detection.repository.VehicleStateRecordRepository;
+import com.fms.v3.global.util.ProcessingStats;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,6 +19,7 @@ public class AdminService {
     private final ChunkLogRecordRepository chunkLogRepository;
     private final VehicleStateRecordRepository stateRepository;
     private final TripEventRecordRepository eventRepository;
+    private final ProcessingStats processingStats;
 
     @Transactional(readOnly = true)
     public List<TripEvent> events() {
@@ -28,6 +30,7 @@ public class AdminService {
 
     public record Stats(
             long processed,
+            long duplicatesSkipped,
             Double latencyP50Ms,
             Double latencyP99Ms,
             List<InstanceShareView> instances
@@ -43,7 +46,7 @@ public class AdminService {
         List<InstanceShareView> instances = chunkLogRepository.findShareByInstance().stream()
                 .map(s -> new InstanceShareView(s.getInstanceId(), s.getChunks(), s.getVehicles(), s.getPartitions()))
                 .toList();
-        return new Stats(chunkLogRepository.count(), latency.getP50(), latency.getP99(), instances);
+        return new Stats(chunkLogRepository.count(), processingStats.duplicatesSkipped(), latency.getP50(), latency.getP99(), instances);
     }
 
     @Transactional
@@ -51,5 +54,6 @@ public class AdminService {
         chunkLogRepository.truncate();
         stateRepository.truncate();
         eventRepository.truncate();
+        processingStats.reset();
     }
 }
