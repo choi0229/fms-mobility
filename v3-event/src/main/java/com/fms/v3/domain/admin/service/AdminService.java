@@ -1,0 +1,55 @@
+package com.fms.v3.domain.admin.service;
+
+import com.fms.common.trip.TripEvent;
+import com.fms.v3.domain.detection.entity.TripEventRecord;
+import com.fms.v3.domain.detection.repository.ChunkLogRecordRepository;
+import com.fms.v3.domain.detection.repository.TripEventRecordRepository;
+import com.fms.v3.domain.detection.repository.VehicleStateRecordRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class AdminService {
+
+    private final ChunkLogRecordRepository chunkLogRepository;
+    private final VehicleStateRecordRepository stateRepository;
+    private final TripEventRecordRepository eventRepository;
+
+    @Transactional(readOnly = true)
+    public List<TripEvent> events() {
+        return eventRepository.findAllByOrderByIdAsc().stream()
+                .map(TripEventRecord::toTripEvent)
+                .toList();
+    }
+
+    public record Stats(
+            long processed,
+            Double latencyP50Ms,
+            Double latencyP99Ms,
+            List<InstanceShareView> instances
+    ){
+    }
+
+    public record InstanceShareView(String instanceId, long chunks, long vehicles, String partitions){
+    }
+
+    @Transactional(readOnly = true)
+    public Stats stats(){
+        ChunkLogRecordRepository.LatencyStats latency = chunkLogRepository.findProcessingLatency();
+        List<InstanceShareView> instances = chunkLogRepository.findShareByInstance().stream()
+                .map(s -> new InstanceShareView(s.getInstanceId(), s.getChunks(), s.getVehicles(), s.getPartitions()))
+                .toList();
+        return new Stats(chunkLogRepository.count(), latency.getP50(), latency.getP99(), instances);
+    }
+
+    @Transactional
+    public void reset() {
+        chunkLogRepository.truncate();
+        stateRepository.truncate();
+        eventRepository.truncate();
+    }
+}
