@@ -83,8 +83,33 @@ services:
   #   deploy:
   #     replicas: 2
 
-  # 단계가 진행되면 추가 (sparta-ecommerce의 설정을 참고)
-  # prometheus, grafana        (측정)
+  # 측정 (마일스톤 4). 앱은 호스트에서 실행하므로 host.docker.internal로 긁는다
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    container_name: fms-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - fms-network
+
+  grafana:
+    image: grafana/grafana:12.1.0
+    container_name: fms-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+    volumes:
+      - ./monitoring/grafana/datasources.yml:/etc/grafana/provisioning/datasources/datasources.yml:ro
+    depends_on:
+      - prometheus
+    networks:
+      - fms-network
 
 networks:
   fms-network:

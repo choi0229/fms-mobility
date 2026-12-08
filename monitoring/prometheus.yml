@@ -1,0 +1,15 @@
+# 앱(v2: 8082, v3: 8083)은 호스트에서 실행된다. 컨테이너 안에서는 host.docker.internal로 접근
+global:
+  scrape_interval: 1s       # CPU·Heap 측정(bench/cpu)이 1초 해상도를 쓴다
+  evaluation_interval: 1s
+
+scrape_configs:
+  - job_name: v2-batch
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["host.docker.internal:8082"]
+
+  - job_name: v3-event
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["host.docker.internal:8083"]
