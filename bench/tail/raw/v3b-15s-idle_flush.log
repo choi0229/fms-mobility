@@ -1,0 +1,12 @@
+2026-12-08T22:39:10.952+09:00  INFO 29923 --- [v3-event] [ntainer#0-1-C-1] c.f.v.d.d.o.WatermarkReorderBuffer       : [reorder] idle flush partition=3 chunks=2
+2026-12-08T22:39:10.967+09:00  INFO 29923 --- [v3-event] [ntainer#0-1-C-1] c.f.v.d.d.o.WatermarkReorderBuffer       : [reorder] idle flush partition=2 chunks=4
+2026-12-08T22:39:11.228+09:00  INFO 29923 --- [v3-event] [ntainer#0-2-C-1] c.f.v.d.d.o.WatermarkReorderBuffer       : [reorder] idle flush partition=4 chunks=3
+2026-12-08T22:39:11.248+09:00  INFO 29923 --- [v3-event] [ntainer#0-2-C-1] c.f.v.d.d.o.WatermarkReorderBuffer       : [reorder] idle flush partition=5 chunks=3
+2026-12-08T22:39:14.136+09:00  INFO 29923 --- [v3-event] [ntainer#0-0-C-1] c.f.v.d.d.o.WatermarkReorderBuffer       : [reorder] idle flush partition=0 chunks=3
+2026-12-08T22:39:14.153+09:00  INFO 29923 --- [v3-event] [ntainer#0-0-C-1] c.f.v.d.d.o.WatermarkReorderBuffer       : [reorder] idle flush partition=1 chunks=2
+2026-12-08T22:39:58.029+09:00  INFO 29923 --- [v3-event] [ntainer#0-2-C-1] c.f.v.d.d.o.WatermarkReorderBuffer       : [reorder] idle flush partition=4 chunks=3
+2026-12-08T22:39:58.044+09:00  INFO 29923 --- [v3-event] [ntainer#0-2-C-1] c.f.v.d.d.o.WatermarkReorderBuffer       : [reorder] idle flush partition=5 chunks=4
+2026-12-08T22:40:02.119+09:00  INFO 29923 --- [v3-event] [ntainer#0-0-C-1] c.f.v.d.d.o.WatermarkReorderBuffer       : [reorder] idle flush partition=0 chunks=4
+2026-12-08T22:40:02.143+09:00  INFO 29923 --- [v3-event] [ntainer#0-0-C-1] c.f.v.d.d.o.WatermarkReorderBuffer       : [reorder] idle flush partition=1 chunks=3
+2026-12-08T22:40:02.860+09:00  INFO 29923 --- [v3-event] [ntainer#0-1-C-1] c.f.v.d.d.o.WatermarkReorderBuffer       : [reorder] idle flush partition=3 chunks=2
+2026-12-08T22:40:02.874+09:00  INFO 29923 --- [v3-event] [ntainer#0-1-C-1] c.f.v.d.d.o.WatermarkReorderBuffer       : [reorder] idle flush partition=2 chunks=3

@@ -11,6 +11,7 @@
 #   for l in 0s 1s 3s 5s 10s; do bench/lateness/run.sh v2 $l 3; done
 #   for l in 3s 10s;          do bench/lateness/run.sh v3b $l 3; done
 #   python3 bench/lateness/summarize.py
+#   RAW_DIR=$PWD/bench/tail/raw bench/lateness/run.sh v3b 10s 1   # 출력 위치만 바꿔 실행
 #
 # 회차: 앱 기동(java -jar) → health UP → 10초 대기 → 시뮬레이터(시작 시 reset 호출) → 앱 종료
 # 산출: raw/{cfg}-{lateness}-r{n}-sim.log (결과 행, [v2] chunk status / [v3] stats 로그)
@@ -19,7 +20,7 @@ set -euo pipefail
 
 CFG=${1:?v2|v3b}; LATENESS=${2:?e.g. 3s}; RUNS=${3:-3}
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
-RAW=$ROOT/bench/lateness/raw; mkdir -p "$RAW/logs"
+RAW=${RAW_DIR:-$ROOT/bench/lateness/raw}; mkdir -p "$RAW/logs"   # RAW_DIR: 다른 실험이 결과를 따로 둘 때 (예: bench/tail/raw)
 WAIT=${WAIT:-10}
 
 case $CFG in
