@@ -1,6 +1,7 @@
 package com.fms.v3.domain.detection.repository;
 
 import com.fms.v3.domain.detection.entity.ChunkLogRecord;
+import com.fms.v3.global.enums.ChunkStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -19,6 +20,7 @@ public interface ChunkLogRecordRepository extends JpaRepository<ChunkLogRecord, 
             percentile_cont(0.5)  within group (order by extract(epoch from (processed_at - produced_at)) * 1000) as p50,
             percentile_cont(0.99) within group (order by extract(epoch from (processed_at - produced_at)) * 1000) as p99
         from chunk_log
+        where status = 'PROCESSED'
     """, nativeQuery = true)
     LatencyStats findProcessingLatency();
 
@@ -47,4 +49,6 @@ public interface ChunkLogRecordRepository extends JpaRepository<ChunkLogRecord, 
     }
 
     boolean existsByVehicleIdAndChunkSeq(String vehicleId, Long chunkSeq);
+
+    long countByStatus(ChunkStatus status);
 }

@@ -41,7 +41,7 @@ public class ChunkProcessor {
     private final FaultInjector faultInjector;
 
     @Transactional
-    public ProcessOutcome process(TelemetryChunk chunk, ChunkMeta meta) {
+    public ProcessOutcome process(TelemetryChunk chunk, ChunkMeta meta, LatePolicy latePolicy) {
         if (chunkLogRepository.existsByVehicleIdAndChunkSeq(chunk.vehicleId(), chunk.chunkSeq())) {
             return ProcessOutcome.DUPLICATE;
         }
@@ -52,6 +52,13 @@ public class ChunkProcessor {
         VehicleSnapshot state = stateRecord == null
                 ? VehicleSnapshot.initial(chunk.vehicleId())
                 : json.read(stateRecord.getSnapshot(), VehicleSnapshot.class);
+
+        if (latePolicy == LatePolicy.DROP && isLate(meta, state)) {
+            chunkLogRepository.save(ChunkLogRecord.late(
+                    chunk.vehicleId(), chunk.chunkSeq(), meta, now, properties.instanceId()
+            ));
+            return ProcessOutcome.LATE;
+        }
 
         DetectionResult result = eventDetector.detect(state, chunk);
         eventRepository.saveAll(result.events().stream()
@@ -69,5 +76,10 @@ public class ChunkProcessor {
                 chunk.vehicleId(), chunk.chunkSeq(), meta, now, properties.instanceId()
         ));
         return ProcessOutcome.PROCESSED;
+    }
+
+    // v2 VehicleBatchProcessor.isLate와 같은 규칙
+    private boolean isLate(ChunkMeta meta, VehicleSnapshot state) {
+        return state.lastRecordedAt() != null && meta.firstRecordedAt().isBefore(state.lastRecordedAt());
     }
 }

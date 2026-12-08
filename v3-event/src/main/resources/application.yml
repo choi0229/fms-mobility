@@ -52,5 +52,8 @@ v3:
     pause-duration: 0s
   ordering:
     mode: partition
+    allowed-lateness: 3s     # v2와 같은 값
+    idle-timeout: 1s
+    max-buffer: 10000
   offset:
     commit-interval: 1s

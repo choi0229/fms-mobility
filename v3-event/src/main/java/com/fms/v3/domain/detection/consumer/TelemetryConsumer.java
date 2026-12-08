@@ -31,7 +31,7 @@ public class TelemetryConsumer {
     public void onMessage(ConsumerRecord<String, String> record, Consumer<?,?> consumer) {
         offsetTracker.received(record.partition(), record.offset());
         TelemetryChunk chunk = json.read(record.value(), TelemetryChunk.class);
-        ChunkMeta meta = new ChunkMeta(record.partition(), record.offset(), Instant.ofEpochMilli(record.timestamp()));
+        ChunkMeta meta = ChunkMeta.of(record.partition(), record.offset(), Instant.ofEpochMilli(record.timestamp()), chunk);
         orderingStrategy.onChunk(chunk, meta);
         offsetCommitter.maybeCommit(consumer);
     }

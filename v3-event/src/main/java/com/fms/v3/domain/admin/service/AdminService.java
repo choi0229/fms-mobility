@@ -2,9 +2,11 @@ package com.fms.v3.domain.admin.service;
 
 import com.fms.common.trip.TripEvent;
 import com.fms.v3.domain.detection.entity.TripEventRecord;
+import com.fms.v3.domain.detection.ordering.OrderingStrategy;
 import com.fms.v3.domain.detection.repository.ChunkLogRecordRepository;
 import com.fms.v3.domain.detection.repository.TripEventRecordRepository;
 import com.fms.v3.domain.detection.repository.VehicleStateRecordRepository;
+import com.fms.v3.global.enums.ChunkStatus;
 import com.fms.v3.global.util.ProcessingStats;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -20,6 +22,7 @@ public class AdminService {
     private final VehicleStateRecordRepository stateRepository;
     private final TripEventRecordRepository eventRepository;
     private final ProcessingStats processingStats;
+    private final OrderingStrategy orderingStrategy;
 
     @Transactional(readOnly = true)
     public List<TripEvent> events() {
@@ -29,8 +32,10 @@ public class AdminService {
     }
 
     public record Stats(
-            long processed,
+            long processed,  // chunk_log 전체 (PROCESSED + LATE). 시뮬레이터 완료 대기 기준
             long duplicatesSkipped,
+            long late,
+            int buffered,
             Double latencyP50Ms,
             Double latencyP99Ms,
             List<InstanceShareView> instances
@@ -46,7 +51,7 @@ public class AdminService {
         List<InstanceShareView> instances = chunkLogRepository.findShareByInstance().stream()
                 .map(s -> new InstanceShareView(s.getInstanceId(), s.getChunks(), s.getVehicles(), s.getPartitions()))
                 .toList();
-        return new Stats(chunkLogRepository.count(), processingStats.duplicatesSkipped(), latency.getP50(), latency.getP99(), instances);
+        return new Stats(chunkLogRepository.count(), processingStats.duplicatesSkipped(), chunkLogRepository.countByStatus(ChunkStatus.LATE), orderingStrategy.buffered(), latency.getP50(), latency.getP99(), instances);
     }
 
     @Transactional
