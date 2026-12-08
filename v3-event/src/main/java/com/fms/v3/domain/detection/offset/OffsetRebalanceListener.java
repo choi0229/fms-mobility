@@ -1,5 +1,6 @@
 package com.fms.v3.domain.detection.offset;
 
+import com.fms.v3.domain.detection.ordering.OrderingStrategy;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.kafka.clients.consumer.Consumer;
@@ -16,11 +17,13 @@ public class OffsetRebalanceListener implements ConsumerAwareRebalanceListener {
 
     private final OffsetTracker tracker;
     private final OffsetCommitter committer;
+    private final OrderingStrategy orderingStrategy;
 
     // 정상 반납: 넘기기 전에 안전 위치까지 커밋해서 새 주인의 재처리를 줄인다.
     @Override
     public void onPartitionsRevokedBeforeCommit(Consumer<?, ?> consumer, Collection<TopicPartition> partitions) {
         committer.commitNow(consumer, partitions);
+        orderingStrategy.onPartitionsReset(partitions);
         tracker.reset(partitions);
         log.info("[rebalance] revoked {}", partitions);
     }
@@ -28,6 +31,7 @@ public class OffsetRebalanceListener implements ConsumerAwareRebalanceListener {
     // 유실(그룹에서 쫓겨남): 커밋할 권한이 없으니 상태만 버린다.
     @Override
     public void onPartitionsLost(Consumer<?, ?> consumer, Collection<TopicPartition> partitions) {
+        orderingStrategy.onPartitionsReset(partitions);
         tracker.reset(partitions);
         log.info("[rebalance] lost {}", partitions);
     }
@@ -35,6 +39,7 @@ public class OffsetRebalanceListener implements ConsumerAwareRebalanceListener {
     // 새 할당: 예전에 맡았던 파티션이 돌아와도 이전 상태를 쓰지 않는다.
     @Override
     public void onPartitionsAssigned(Consumer<?, ?> consumer, Collection<TopicPartition> partitions) {
+        orderingStrategy.onPartitionsReset(partitions);
         tracker.reset(partitions);
     }
 }

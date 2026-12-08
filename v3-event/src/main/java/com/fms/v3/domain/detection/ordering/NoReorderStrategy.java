@@ -4,6 +4,7 @@ import com.fms.common.telemetry.TelemetryChunk;
 import com.fms.v3.domain.detection.entity.ChunkMeta;
 import com.fms.v3.domain.detection.offset.OffsetTracker;
 import com.fms.v3.domain.detection.service.ChunkHandler;
+import com.fms.v3.domain.detection.service.LatePolicy;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -17,7 +18,7 @@ public class NoReorderStrategy implements OrderingStrategy{
 
     @Override
     public void onChunk(TelemetryChunk chunk, ChunkMeta meta) {
-        handler.handle(chunk, meta);
+        handler.handle(chunk, meta, LatePolicy.PROCESS);
         offsetTracker.completed(meta.partition(), meta.offset());
     }
 }

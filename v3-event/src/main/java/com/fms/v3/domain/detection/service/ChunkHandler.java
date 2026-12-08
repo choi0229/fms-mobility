@@ -21,10 +21,10 @@ public class ChunkHandler {
     private final ChunkProcessor processor;
     private final ProcessingStats processingStats;
 
-    public ProcessOutcome handle(TelemetryChunk chunk, ChunkMeta meta) {
+    public ProcessOutcome handle(TelemetryChunk chunk, ChunkMeta meta, LatePolicy latePolicy) {
         ProcessOutcome outcome;
         try {
-            outcome = processor.process(chunk, meta);
+            outcome = processor.process(chunk, meta, latePolicy);
         } catch (DataIntegrityViolationException | ObjectOptimisticLockingFailureException e) {
             log.warn("[conflict] {}#{} partition={} offset={} {} → rollback, retry",
                     chunk.vehicleId(), chunk.chunkSeq(), meta.partition(), meta.offset(),
@@ -35,6 +35,9 @@ public class ChunkHandler {
             processingStats.duplicateSkipped();
             log.info("[dedup] skip {}#{} partition={} offset={}",
                     chunk.vehicleId(), chunk.chunkSeq(), meta.partition(), meta.offset());
+        } else if(outcome == ProcessOutcome.LATE){
+            log.info("[late] drop {}#{} first={} partition={} offset={}",
+                    chunk.vehicleId(), chunk.chunkSeq(), meta.firstRecordedAt(), meta.partition(), meta.offset());
         }
         return outcome;
     }

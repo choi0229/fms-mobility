@@ -1,5 +1,6 @@
 package com.fms.v3.domain.detection.entity;
 
+import com.fms.v3.global.enums.ChunkStatus;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -40,7 +41,11 @@ public class ChunkLogRecord {
     @Column(name = "processed_by", nullable = false)
     String processedBy;
 
-    public static ChunkLogRecord processed(String vehicleId, long chunkSeq, ChunkMeta meta, Instant now, String instanceId) {
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false)
+    ChunkStatus status;
+
+    public static ChunkLogRecord of(String vehicleId, long chunkSeq, ChunkMeta meta, Instant now, String instanceId, ChunkStatus status) {
         ChunkLogRecord record = new ChunkLogRecord();
         record.vehicleId = vehicleId;
         record.chunkSeq = chunkSeq;
@@ -49,6 +54,15 @@ public class ChunkLogRecord {
         record.producedAt = meta.producedAt();
         record.processedAt = now;
         record.processedBy = instanceId;
+        record.status = status;
         return record;
+    }
+
+    public static ChunkLogRecord processed(String vehicleId, long chunkSeq, ChunkMeta meta, Instant now, String instanceId) {
+        return of(vehicleId, chunkSeq, meta, now, instanceId, ChunkStatus.PROCESSED);
+    }
+
+    public static ChunkLogRecord late(String vehicleId, long chunkSeq, ChunkMeta meta, Instant now, String instanceId) {
+        return of(vehicleId, chunkSeq, meta, now, instanceId, ChunkStatus.LATE);
     }
 }
