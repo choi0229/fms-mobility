@@ -21,12 +21,17 @@ public class KafkaConsumerConfig {
     public ConcurrentKafkaListenerContainerFactory<Object, Object> kafkaListenerContainerFactory(
             ConcurrentKafkaListenerContainerFactoryConfigurer configurer,
             ConsumerFactory<Object, Object> consumerFactory,
-            OffsetRebalanceListener rebalanceListener
+            OffsetRebalanceListener rebalanceListener,
+            OrderingProperties orderingProperties
     ) {
         ConcurrentKafkaListenerContainerFactory<Object, Object> factory = new ConcurrentKafkaListenerContainerFactory<>();
         configurer.configure(factory, consumerFactory);
         factory.getContainerProperties().setAckMode(ContainerProperties.AckMode.MANUAL);
         factory.getContainerProperties().setConsumerRebalanceListener(rebalanceListener);
+        if (orderingProperties.partitionIdle()) {
+            // 옆 파티션에 레코드가 계속 와도, 이 파티션이 쉬면 이벤트를 받는다
+            factory.getContainerProperties().setIdlePartitionEventInterval(orderingProperties.idleTimeout().toMillis());
+        }
         return factory;
     }
 }

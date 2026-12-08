@@ -11,7 +11,7 @@
 import csv, glob, json, os, re, statistics
 from collections import defaultdict
 
-RAW = os.path.join(os.path.dirname(os.path.abspath(__file__)), "raw")
+RAW = os.environ.get("RAW_DIR") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "raw")  # RAW_DIR로 바꿀 수 있다
 LABELS = {"v2": "v2 (배치 1초)", "v3b": "v3-B (watermark)"}
 COLS = [("late", "LATE", 0), ("missing", "누락률 %", 1), ("fp", "오탐", 0), ("precision", "Precision %", 1),
         ("recall", "Recall %", 1), ("trip", "트립 일치율 %", 1), ("p50", "p50 ms", 0), ("p99", "p99 ms", 0)]

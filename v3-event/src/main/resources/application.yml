@@ -36,6 +36,8 @@ spring:
     listener:
       concurrency: 3       # 인스턴스 하나의 컨슈머 스레드 수. 파티션 수보다 크면 남는 스레드는 논다
       idle-event-interval: 1s   # 1초 동안 레코드가 없으면 유휴 이벤트 → 마지막 위치 커밋
+      poll-timeout: 500ms   # 레코드가 없을 때 poll이 기다리는 최대 시간(기본 5s).
+      # 유휴 판정은 poll이 돌아온 뒤에만 하므로 idle-timeout보다 짧아야 한다
 
 management:
   endpoints:
@@ -53,7 +55,8 @@ v3:
   ordering:
     mode: partition
     allowed-lateness: 3s     # v2와 같은 값
-    idle-timeout: 1s
+    idle-timeout: 1500ms
+    partition-idle: true    # 유휴를 파티션 단위로 판정 (false = 스레드 단위, 이전 동작)
     max-buffer: 10000
   offset:
     commit-interval: 1s
