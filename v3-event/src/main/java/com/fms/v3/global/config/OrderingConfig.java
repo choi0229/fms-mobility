@@ -1,5 +1,6 @@
 package com.fms.v3.global.config;
 
+import com.fms.v3.domain.detection.offset.OffsetTracker;
 import com.fms.v3.domain.detection.ordering.NoReorderStrategy;
 import com.fms.v3.domain.detection.ordering.OrderingStrategy;
 import com.fms.v3.domain.detection.service.ChunkHandler;
@@ -17,7 +18,7 @@ public class OrderingConfig {
 
     @Bean
     @ConditionalOnProperty(prefix = "v3.ordering", name = "mode", havingValue = "partition", matchIfMissing = true)
-    public OrderingStrategy noReorderStrategy(ChunkHandler handler) {
-        return new NoReorderStrategy(handler);
+    public OrderingStrategy noReorderStrategy(ChunkHandler handler, OffsetTracker offsetTracker) {
+        return new NoReorderStrategy(handler, offsetTracker);
     }
 }

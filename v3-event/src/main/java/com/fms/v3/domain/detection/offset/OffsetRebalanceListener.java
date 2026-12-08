@@ -1,0 +1,40 @@
+package com.fms.v3.domain.detection.offset;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.kafka.clients.consumer.Consumer;
+import org.apache.kafka.common.TopicPartition;
+import org.springframework.kafka.listener.ConsumerAwareRebalanceListener;
+import org.springframework.stereotype.Component;
+
+import java.util.Collection;
+
+@Slf4j
+@Component
+@RequiredArgsConstructor
+public class OffsetRebalanceListener implements ConsumerAwareRebalanceListener {
+
+    private final OffsetTracker tracker;
+    private final OffsetCommitter committer;
+
+    // 정상 반납: 넘기기 전에 안전 위치까지 커밋해서 새 주인의 재처리를 줄인다.
+    @Override
+    public void onPartitionsRevokedBeforeCommit(Consumer<?, ?> consumer, Collection<TopicPartition> partitions) {
+        committer.commitNow(consumer, partitions);
+        tracker.reset(partitions);
+        log.info("[rebalance] revoked {}", partitions);
+    }
+
+    // 유실(그룹에서 쫓겨남): 커밋할 권한이 없으니 상태만 버린다.
+    @Override
+    public void onPartitionsLost(Consumer<?, ?> consumer, Collection<TopicPartition> partitions) {
+        tracker.reset(partitions);
+        log.info("[rebalance] lost {}", partitions);
+    }
+
+    // 새 할당: 예전에 맡았던 파티션이 돌아와도 이전 상태를 쓰지 않는다.
+    @Override
+    public void onPartitionsAssigned(Consumer<?, ?> consumer, Collection<TopicPartition> partitions) {
+        tracker.reset(partitions);
+    }
+}
