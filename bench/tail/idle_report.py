@@ -25,7 +25,7 @@ from analyze import ts, ms, pct  # noqa: E402
 
 BASE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "raw", "idle")
 IDLES = ["1s", "1.5s", "2s"]
-LATES = ["10s", "15s"]
+LATES = ["10s", "15s", "20s"]  # 20s는 idle-timeout 1.5s(기본값)만 측정
 RUNS = [1, 2, 3]
 GAP_S = 3.0
 
