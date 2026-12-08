@@ -35,6 +35,7 @@ spring:
       value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
     listener:
       concurrency: 3       # 인스턴스 하나의 컨슈머 스레드 수. 파티션 수보다 크면 남는 스레드는 논다
+      idle-event-interval: 1s   # 1초 동안 레코드가 없으면 유휴 이벤트 → 마지막 위치 커밋
 
 management:
   endpoints:
@@ -49,3 +50,7 @@ v3:
   fault:
     pause-at-count: 0
     pause-duration: 0s
+  ordering:
+    mode: partition
+  offset:
+    commit-interval: 1s
