@@ -12,6 +12,7 @@
 #   for l in 3s 10s;          do bench/lateness/run.sh v3b $l 3; done
 #   python3 bench/lateness/summarize.py
 #   RAW_DIR=$PWD/bench/tail/raw bench/lateness/run.sh v3b 10s 1   # 출력 위치만 바꿔 실행
+#   EXTRA_ARGS="--spring.kafka.listener.poll-timeout=5s" bench/lateness/run.sh v3b 15s 1   # 앱 인자 추가
 #
 # 회차: 앱 기동(java -jar) → health UP → 10초 대기 → 시뮬레이터(시작 시 reset 호출) → 앱 종료
 # 산출: raw/{cfg}-{lateness}-r{n}-sim.log (결과 행, [v2] chunk status / [v3] stats 로그)
@@ -30,6 +31,7 @@ case $CFG in
        APP_ARGS=(--v3.ordering.mode=watermark --v3.ordering.allowed-lateness=$LATENESS) ;;
   *) echo "unknown config: $CFG" >&2; exit 1 ;;
 esac
+APP_ARGS+=(${EXTRA_ARGS:-})   # EXTRA_ARGS: 앱 인자 추가 (예: EXTRA_ARGS="--v3.ordering.partition-idle=false")
 SIM_JAR=$ROOT/simulator/build/libs/simulator-0.0.1-SNAPSHOT.jar
 # bench/cpu/run.sh와 같은 인자
 SIM_ARGS=(--mode=experiment --in=data/golden/seed42-v100 --target=$TARGET --chaos=reordered --chaos-seed=1 --concurrency=8 --speed=10)

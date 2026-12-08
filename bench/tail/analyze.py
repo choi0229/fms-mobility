@@ -24,7 +24,7 @@ from datetime import datetime, timedelta
 
 SLOW_MS = 3000
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-RAW = os.path.join(ROOT, "bench", "tail", "raw")
+RAW = os.environ.get("RAW_DIR") or os.path.join(ROOT, "bench", "tail", "raw")  # RAW_DIR로 바꿀 수 있다
 GOLDEN = os.path.join(ROOT, "simulator", "data", "golden", "seed42-v100", "telemetry.jsonl")
 
 
