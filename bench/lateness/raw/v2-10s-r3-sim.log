@@ -1,0 +1,16 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.5.7)
+
+2026-12-08T21:58:56.333+09:00  INFO 26578 --- [simulator] [           main] com.fms.simulator.SimulatorApplication   : Starting SimulatorApplication v0.0.1-SNAPSHOT using Java 21.0.12.1 with PID 26578 (/Users/user/Documents/GitHub/fms-mobility/simulator/build/libs/simulator-0.0.1-SNAPSHOT.jar started by user in /Users/user/Documents/GitHub/fms-mobility/simulator)
+2026-12-08T21:58:56.334+09:00  INFO 26578 --- [simulator] [           main] com.fms.simulator.SimulatorApplication   : No active profile set, falling back to 1 default profile: "default"
+2026-12-08T21:58:56.633+09:00  INFO 26578 --- [simulator] [           main] com.fms.simulator.SimulatorApplication   : Started SimulatorApplication in 0.443 seconds (process running for 0.627)
+2026-12-08T22:00:15.363+09:00  INFO 26578 --- [simulator] [           main] com.fms.simulator.SimulatorRunner        : [v2] chunk status: {"data":{"counts":{"PENDING":0,"PROCESSED":3211,"LATE":37},"latencyP50Ms":1495.154,"latencyP99Ms":2173.2586,"instances":[{"instanceId":"v2-a","chunks":3211,"vehicles":100}]}}
+2026-12-08T22:00:15.396+09:00  INFO 26578 --- [simulator] [           main] com.fms.simulator.SimulatorRunner        : | 조건 | 역순 도착 | 전송 실패 | 누락률 | 중복률 | 순서 오류율 | 오탐 | Precision | Recall | 트립 완전 일치율 |
+2026-12-08T22:00:15.398+09:00  INFO 26578 --- [simulator] [           main] com.fms.simulator.SimulatorRunner        : | reordered + c8 (x10.0) | 212/3248 | 0 | 0.7% | 0.0% | 0.0% | 4 | 99.3% | 99.3% | 98.5% |

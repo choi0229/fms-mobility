@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# 허용 지연별 정확도·지연. 구성 하나 × 허용 지연 하나를 N회 돌린다. 앱은 회차마다 새로 띄운다.
+#
+# 준비 (저장소 루트에서): bench/cpu/run.sh 머리 주석과 같다
+#   export JAVA_HOME=$(/usr/libexec/java_home -v 21); export PATH="$JAVA_HOME/bin:$PATH"
+#   docker compose up -d
+#   ./gradlew :v2-batch:bootJar :v3-event:bootJar :simulator:bootJar
+#   v1/v2/v3 앱은 모두 꺼 둔다
+#
+# 실행
+#   for l in 0s 1s 3s 5s 10s; do bench/lateness/run.sh v2 $l 3; done
+#   for l in 3s 10s;          do bench/lateness/run.sh v3b $l 3; done
+#   python3 bench/lateness/summarize.py
+#
+# 회차: 앱 기동(java -jar) → health UP → 10초 대기 → 시뮬레이터(시작 시 reset 호출) → 앱 종료
+# 산출: raw/{cfg}-{lateness}-r{n}-sim.log (결과 행, [v2] chunk status / [v3] stats 로그)
+#       raw/logs/...-app.log (git 제외)
+set -euo pipefail
+
+CFG=${1:?v2|v3b}; LATENESS=${2:?e.g. 3s}; RUNS=${3:-3}
+ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+RAW=$ROOT/bench/lateness/raw; mkdir -p "$RAW/logs"
+WAIT=${WAIT:-10}
+
+case $CFG in
+  v2)  JAR=$ROOT/v2-batch/build/libs/v2-batch-0.0.1-SNAPSHOT.jar; PORT=8082; TARGET=v2
+       APP_ARGS=(--v2.lock.enabled=false --v2.batch.allowed-lateness=$LATENESS) ;;
+  v3b) JAR=$ROOT/v3-event/build/libs/v3-event-0.0.1-SNAPSHOT.jar; PORT=8083; TARGET=v3
+       APP_ARGS=(--v3.ordering.mode=watermark --v3.ordering.allowed-lateness=$LATENESS) ;;
+  *) echo "unknown config: $CFG" >&2; exit 1 ;;
+esac
+SIM_JAR=$ROOT/simulator/build/libs/simulator-0.0.1-SNAPSHOT.jar
+# bench/cpu/run.sh와 같은 인자
+SIM_ARGS=(--mode=experiment --in=data/golden/seed42-v100 --target=$TARGET --chaos=reordered --chaos-seed=1 --concurrency=8 --speed=10)
+
+for p in 8081 8082 8083; do
+  if lsof -nP -iTCP:$p -sTCP:LISTEN >/dev/null 2>&1; then echo "port $p in use: stop other apps first" >&2; exit 1; fi
+done
+
+for RUN in $(seq 1 "$RUNS"); do
+  NAME=$CFG-$LATENESS-r$RUN
+  java -jar "$JAR" "${APP_ARGS[@]}" > "$RAW/logs/$NAME-app.log" 2>&1 &
+  APP_PID=$!
+  trap 'kill $APP_PID 2>/dev/null || true' EXIT
+  for _ in $(seq 1 120); do
+    curl -sf "localhost:$PORT/actuator/health" | grep -q '"UP"' && break; sleep 1
+  done
+  curl -sf "localhost:$PORT/actuator/health" | grep -q '"UP"' || { echo "$NAME: app did not start" >&2; exit 1; }
+  sleep "$WAIT"
+  (cd "$ROOT/simulator" && java -jar "$SIM_JAR" "${SIM_ARGS[@]}") > "$RAW/$NAME-sim.log" 2>&1
+  echo "[$(date +%T)] $NAME: $(grep -E '\| reordered \+ c8' "$RAW/$NAME-sim.log" | sed 's/.*\] [^|]*//' | tail -1)"
+  kill "$APP_PID"; wait "$APP_PID" 2>/dev/null || true
+  trap - EXIT
+  sleep 5
+done
