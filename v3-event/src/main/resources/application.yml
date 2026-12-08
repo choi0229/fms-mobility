@@ -49,3 +49,5 @@ v3:
   fault:
     pause-at-count: 0
     pause-duration: 0s
+  ordering:
+    mode: partition
