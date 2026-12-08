@@ -1,0 +1,2 @@
+part,vehicle,seq,offset,status,produced,processed,latency,how,quiet_ms,arrived,arrived_late,last,maxlast_in,maxlast_out,wm_met
+4,car-039,17,33313,PROCESSED,2026-12-08T15:13:32.783000+00:00,2026-12-08T15:13:35.898977+00:00,3115.977,idle,1692.9769999999999,2,0,2026-12-01T00:03:54+00:00,2026-12-01T00:03:54+00:00,2026-12-01T00:03:59+00:00,False
