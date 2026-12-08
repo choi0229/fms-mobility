@@ -55,7 +55,7 @@ v3:
   ordering:
     mode: partition
     allowed-lateness: 3s     # v2와 같은 값
-    idle-timeout: 1s
+    idle-timeout: 1500ms
     partition-idle: true    # 유휴를 파티션 단위로 판정 (false = 스레드 단위, 이전 동작)
     max-buffer: 10000
   offset:
