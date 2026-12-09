@@ -16,14 +16,17 @@
 #   RAW_DIR=$PWD/bench/tail/raw bench/lateness/run.sh v3b 10s 1   # 출력 위치만 바꿔 실행
 #   EXTRA_ARGS="--spring.kafka.listener.poll-timeout=5s" bench/lateness/run.sh v3b 15s 1   # 앱 인자 추가
 #   SIM_EXTRA_ARGS="--drop-ratio=0.01" bench/lateness/run.sh v2 10s 1   # 시뮬레이터 인자 추가
+#   bench/lateness/run.sh v3a na 1          # v3-A(mode=partition), 두 번째 인자는 이름에만 쓴다 (bench/dlq/sweep.sh)
+#   SIM_BG_CMD="sleep 30; docker pause fms-postgres; sleep 5; docker unpause fms-postgres" …   # 시뮬레이터와 함께 백그라운드로 실행
+#   POST_SIM_CMD="curl -s localhost:8083/admin/events > …" …   # 시뮬레이터가 끝난 뒤, 앱을 끄기 전에 실행 (NAME·RAW·PORT를 넘긴다)
 #
 # 회차: 앱 기동(java -jar) → health UP → 10초 대기 → 시뮬레이터(시작 시 reset 호출) → 앱 종료
 # 산출: raw/{cfg}-{lateness}-r{n}-sim.log (결과 행, [v2] chunk status / [v3] stats 로그)
 #       raw/logs/...-app.log (git 제외)
 set -euo pipefail
 
-# 두 번째 인자: v2·v3b·v3h는 허용 지연, v3s는 gap-timeout
-CFG=${1:?v2|v3b|v3s|v3h}; LATENESS=${2:?e.g. 3s}; RUNS=${3:-3}
+# 두 번째 인자: v2·v3b·v3h는 허용 지연, v3s는 gap-timeout, v3a는 이름에만 쓴다
+CFG=${1:?v2|v3a|v3b|v3s|v3h}; LATENESS=${2:?e.g. 3s}; RUNS=${3:-3}
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 RAW=${RAW_DIR:-$ROOT/bench/lateness/raw}; mkdir -p "$RAW/logs"   # RAW_DIR: 다른 실험이 결과를 따로 둘 때 (예: bench/tail/raw)
 WAIT=${WAIT:-10}
@@ -31,6 +34,8 @@ WAIT=${WAIT:-10}
 case $CFG in
   v2)  JAR=$ROOT/v2-batch/build/libs/v2-batch-0.0.1-SNAPSHOT.jar; PORT=8082; TARGET=v2
        APP_ARGS=(--v2.lock.enabled=false --v2.batch.allowed-lateness=$LATENESS) ;;
+  v3a) JAR=$ROOT/v3-event/build/libs/v3-event-0.0.1-SNAPSHOT.jar; PORT=8083; TARGET=v3   # 두 번째 인자는 이름에만 쓴다
+       APP_ARGS=(--v3.ordering.mode=partition) ;;
   v3b) JAR=$ROOT/v3-event/build/libs/v3-event-0.0.1-SNAPSHOT.jar; PORT=8083; TARGET=v3
        APP_ARGS=(--v3.ordering.mode=watermark --v3.ordering.allowed-lateness=$LATENESS) ;;
   v3s) JAR=$ROOT/v3-event/build/libs/v3-event-0.0.1-SNAPSHOT.jar; PORT=8083; TARGET=v3   # 두 번째 인자 = gap-timeout
@@ -59,7 +64,11 @@ for RUN in $(seq 1 "$RUNS"); do
   done
   curl -sf "localhost:$PORT/actuator/health" | grep -q '"UP"' || { echo "$NAME: app did not start" >&2; exit 1; }
   sleep "$WAIT"
+  BG_PID=
+  if [ -n "${SIM_BG_CMD:-}" ]; then bash -c "$SIM_BG_CMD" > "$RAW/$NAME-bg.log" 2>&1 & BG_PID=$!; fi
   (cd "$ROOT/simulator" && java -jar "$SIM_JAR" "${SIM_ARGS[@]}") > "$RAW/$NAME-sim.log" 2>&1
+  if [ -n "$BG_PID" ]; then wait "$BG_PID" || true; fi
+  if [ -n "${POST_SIM_CMD:-}" ]; then NAME=$NAME RAW=$RAW PORT=$PORT bash -c "$POST_SIM_CMD"; fi
   echo "[$(date +%T)] $NAME: $(grep -E '\| reordered \+ c8' "$RAW/$NAME-sim.log" | sed 's/.*\] [^|]*//' | tail -1)"
   kill "$APP_PID"; wait "$APP_PID" 2>/dev/null || true
   trap - EXIT

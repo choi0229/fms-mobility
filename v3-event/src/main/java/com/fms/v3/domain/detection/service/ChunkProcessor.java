@@ -49,6 +49,7 @@ public class ChunkProcessor {
 
         VehicleStateRecord stateRecord = stateRepository.findById(chunk.vehicleId()).orElse(null);
         faultInjector.pauseIfTarget(chunk.vehicleId(), chunk.chunkSeq());
+        faultInjector.failIfTarget(chunk.vehicleId(), chunk.chunkSeq());
         VehicleSnapshot state = stateRecord == null
                 ? VehicleSnapshot.initial(chunk.vehicleId())
                 : json.read(stateRecord.getSnapshot(), VehicleSnapshot.class);

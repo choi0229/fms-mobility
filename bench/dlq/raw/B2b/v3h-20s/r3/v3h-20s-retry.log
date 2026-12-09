@@ -1,0 +1,3 @@
+2026-12-10T00:51:47.869+09:00  WARN 38387 --- [v3-event] [ntainer#0-1-C-1] c.f.v.d.detection.service.ChunkHandler   : [retry] car-040#5 attempt 1/3 JpaSystemException
+2026-12-10T00:51:47.869+09:00  WARN 38387 --- [v3-event] [ntainer#0-0-C-1] c.f.v.d.detection.service.ChunkHandler   : [retry] car-091#3 attempt 1/3 JpaSystemException
+2026-12-10T00:51:47.869+09:00  WARN 38387 --- [v3-event] [ntainer#0-2-C-1] c.f.v.d.detection.service.ChunkHandler   : [retry] car-095#4 attempt 1/3 JpaSystemException

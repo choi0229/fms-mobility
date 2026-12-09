@@ -11,13 +11,18 @@ import com.fms.v3.domain.detection.service.VehicleSequenceReader;
 import com.fms.v3.global.config.OrderingProperties;
 import org.apache.kafka.common.TopicPartition;
 import org.junit.jupiter.api.Test;
+import org.springframework.transaction.CannotCreateTransactionException;
 
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class SequenceReorderBufferTest {
 
@@ -138,6 +143,43 @@ class SequenceReorderBufferTest {
         assertThat(buffer.buffered()).isZero();
     }
 
+    // g. sequence: 처리 중 인프라 예외로 되돌린 묶음은 같은 레코드가 다시 오지 않아도 다음 onIdle에서 처리된다
+    @Test
+    void sequence_처리_실패로_되돌린_묶음은_재전달_없이_onIdle에서_처리된다() {
+        되돌린_묶음은_재전달_없이_onIdle에서_처리된다(buffer(false, Duration.ofHours(1)));
+    }
+
+    // h. hybrid: g와 같은 시나리오
+    @Test
+    void hybrid_처리_실패로_되돌린_묶음은_재전달_없이_onIdle에서_처리된다() {
+        되돌린_묶음은_재전달_없이_onIdle에서_처리된다(buffer(true, Duration.ofHours(1)));
+    }
+
+    private void 되돌린_묶음은_재전달_없이_onIdle에서_처리된다(SequenceReorderBuffer buffer) {
+        buffer.onChunk(chunk("car-1", 0), meta(T0));
+        handler.failOnce("car-1#1", () -> new CannotCreateTransactionException("db down"));
+
+        ChunkMeta meta1 = meta(T0.plusSeconds(1));
+        assertThatThrownBy(() -> buffer.onChunk(chunk("car-1", 1), meta1))
+                .isInstanceOf(CannotCreateTransactionException.class);
+        assertThat(handler.handled).containsExactly("car-1#0");
+        assertThat(offsetTracker.completed).doesNotContain(meta1.offset());
+        assertThat(buffer.buffered()).isEqualTo(1);
+
+        // 같은 레코드를 다시 넣지 않고 onIdle만 부른다
+        buffer.onIdle(assigned());
+        assertThat(handler.handled).containsExactly("car-1#0", "car-1#1");
+        assertThat(offsetTracker.completed).contains(meta1.offset());
+        assertThat(buffer.buffered()).isZero();
+
+        ChunkMeta meta2 = meta(T0.plusSeconds(2));
+        buffer.onChunk(chunk("car-1", 2), meta2);
+        assertThat(handler.handled).containsExactly("car-1#0", "car-1#1", "car-1#2");
+        assertThat(offsetTracker.completed).contains(meta2.offset());
+        assertThat(buffer.buffered()).isZero();
+        assertThat(handler.attempts).containsExactly("car-1#0", "car-1#1", "car-1#1", "car-1#2");
+    }
+
     private SequenceReorderBuffer buffer(boolean skipByWatermark, Duration gapTimeout) {
         OrderingProperties properties = new OrderingProperties(
                 skipByWatermark ? "hybrid" : "sequence", LATENESS, Duration.ofMillis(1500), true, gapTimeout, 10_000);
@@ -157,18 +199,30 @@ class SequenceReorderBufferTest {
         return List.of(new TopicPartition("telemetry", PARTITION));
     }
 
-    // 처리 순서만 기록한다
+    // 처리 순서만 기록한다. failOnce로 지정한 묶음은 처음 한 번 예외를 던진다 (handled에는 성공한 것만)
     private static class FakeHandler extends ChunkHandler {
         final List<String> handled = new ArrayList<>();
+        final List<String> attempts = new ArrayList<>();
         final List<LatePolicy> policies = new ArrayList<>();
+        final Map<String, Supplier<RuntimeException>> failOnce = new HashMap<>();
+
+        void failOnce(String key, Supplier<RuntimeException> e) {
+            failOnce.put(key, e);
+        }
 
         FakeHandler() {
-            super(null, null);
+            super(null, null, null, null, null);
         }
 
         @Override
         public ProcessOutcome handle(TelemetryChunk chunk, ChunkMeta meta, LatePolicy latePolicy) {
-            handled.add(chunk.vehicleId() + "#" + chunk.chunkSeq());
+            String key = chunk.vehicleId() + "#" + chunk.chunkSeq();
+            attempts.add(key);
+            Supplier<RuntimeException> failure = failOnce.remove(key);
+            if (failure != null) {
+                throw failure.get();
+            }
+            handled.add(key);
             policies.add(latePolicy);
             return ProcessOutcome.PROCESSED;
         }

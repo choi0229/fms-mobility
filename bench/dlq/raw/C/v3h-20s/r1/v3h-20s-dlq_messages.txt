@@ -1,0 +1,17 @@
+Partition:5	Offset:0	dlq-reason:UNREADABLE,dlq-error:DomainException: Json 데이터 처리 중 에러가 발생하였습니다.,dlq-source:5@86362	car-050
+Partition:5	Offset:1	dlq-reason:HELD,dlq-error:vehicle held,dlq-source:5@86379	car-050
+Partition:5	Offset:2	dlq-reason:HELD,dlq-error:vehicle held,dlq-source:5@86385	car-050
+Partition:5	Offset:3	dlq-reason:HELD,dlq-error:vehicle held,dlq-source:5@86395	car-050
+Partition:5	Offset:4	dlq-reason:HELD,dlq-error:vehicle held,dlq-source:5@86411	car-050
+Partition:5	Offset:5	dlq-reason:HELD,dlq-error:vehicle held,dlq-source:5@86462	car-050
+Partition:5	Offset:6	dlq-reason:HELD,dlq-error:vehicle held,dlq-source:5@86443	car-050
+Partition:5	Offset:7	dlq-reason:HELD,dlq-error:vehicle held,dlq-source:5@86460	car-050
+Partition:5	Offset:8	dlq-reason:HELD,dlq-error:vehicle held,dlq-source:5@86480	car-050
+Partition:5	Offset:9	dlq-reason:HELD,dlq-error:vehicle held,dlq-source:5@86500	car-050
+Partition:5	Offset:10	dlq-reason:HELD,dlq-error:vehicle held,dlq-source:5@86517	car-050
+Partition:5	Offset:11	dlq-reason:HELD,dlq-error:vehicle held,dlq-source:5@86529	car-050
+Partition:5	Offset:12	dlq-reason:HELD,dlq-error:vehicle held,dlq-source:5@86547	car-050
+Partition:5	Offset:13	dlq-reason:HELD,dlq-error:vehicle held,dlq-source:5@86602	car-050
+Partition:5	Offset:14	dlq-reason:HELD,dlq-error:vehicle held,dlq-source:5@86575	car-050
+Partition:5	Offset:15	dlq-reason:HELD,dlq-error:vehicle held,dlq-source:5@86589	car-050
+Partition:5	Offset:16	dlq-reason:HELD,dlq-error:vehicle held,dlq-source:5@86603	car-050

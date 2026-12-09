@@ -1,0 +1,19 @@
+Partition:0	Offset:114	dlq-reason:FAILED,dlq-error:IllegalStateException: [fault] injected failure car-007#20,dlq-source:0@82542	car-007
+Partition:0	Offset:115	dlq-reason:HELD,dlq-error:vehicle held,dlq-source:0@82543	car-007
+Partition:0	Offset:116	dlq-reason:HELD,dlq-error:vehicle held,dlq-source:0@82544	car-007
+Partition:0	Offset:117	dlq-reason:HELD,dlq-error:vehicle held,dlq-source:0@82700	car-007
+Partition:0	Offset:118	dlq-reason:HELD,dlq-error:vehicle held,dlq-source:0@82719	car-007
+Partition:0	Offset:119	dlq-reason:HELD,dlq-error:vehicle held,dlq-source:0@82736	car-007
+Partition:0	Offset:120	dlq-reason:HELD,dlq-error:vehicle held,dlq-source:0@82752	car-007
+Partition:0	Offset:121	dlq-reason:HELD,dlq-error:vehicle held,dlq-source:0@82763	car-007
+Partition:0	Offset:122	dlq-reason:HELD,dlq-error:vehicle held,dlq-source:0@82776	car-007
+Partition:0	Offset:123	dlq-reason:HELD,dlq-error:vehicle held,dlq-source:0@82788	car-007
+Partition:0	Offset:124	dlq-reason:HELD,dlq-error:vehicle held,dlq-source:0@82797	car-007
+Partition:0	Offset:125	dlq-reason:HELD,dlq-error:vehicle held,dlq-source:0@82805	car-007
+Partition:0	Offset:126	dlq-reason:HELD,dlq-error:vehicle held,dlq-source:0@82813	car-007
+Partition:0	Offset:127	dlq-reason:HELD,dlq-error:vehicle held,dlq-source:0@82821	car-007
+Partition:0	Offset:128	dlq-reason:HELD,dlq-error:vehicle held,dlq-source:0@82825	car-007
+Partition:0	Offset:129	dlq-reason:HELD,dlq-error:vehicle held,dlq-source:0@82826	car-007
+Partition:0	Offset:130	dlq-reason:HELD,dlq-error:vehicle held,dlq-source:0@82830	car-007
+Partition:0	Offset:131	dlq-reason:HELD,dlq-error:vehicle held,dlq-source:0@82833	car-007
+Partition:0	Offset:132	dlq-reason:HELD,dlq-error:vehicle held,dlq-source:0@82835	car-007

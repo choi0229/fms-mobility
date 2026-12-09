@@ -1,0 +1,3 @@
+2026-12-10T08:35:18.856+09:00  WARN 54754 --- [v3-event] [ntainer#0-0-C-1] c.f.v.d.detection.service.ChunkHandler   : [infra] car-001#5 partition=1 offset=87273 JpaSystemException → retry partition
+2026-12-10T08:35:18.856+09:00  WARN 54754 --- [v3-event] [ntainer#0-1-C-1] c.f.v.d.detection.service.ChunkHandler   : [infra] car-081#5 partition=2 offset=85269 JpaSystemException → retry partition
+2026-12-10T08:35:18.856+09:00  WARN 54754 --- [v3-event] [ntainer#0-2-C-1] c.f.v.d.detection.service.ChunkHandler   : [infra] car-052#7 partition=4 offset=76207 JpaSystemException → retry partition

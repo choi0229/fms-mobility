@@ -1,0 +1,17 @@
+2026-12-10T00:24:21.461+09:00  WARN 34879 --- [v3-event] [ntainer#0-2-C-1] c.f.v.d.detection.dlq.DeadLetterService  : [dlq] unreadable key=car-050 partition=5 offset=86362 (DomainException: Json 데이터 처리 중 에러가 발생하였습니다.)
+2026-12-10T00:24:39.942+09:00  INFO 34879 --- [v3-event] [ntainer#0-2-C-1] c.f.v.d.detection.dlq.DeadLetterService  : [dlq] held car-050#15 partition=5 offset=86379
+2026-12-10T00:24:40.940+09:00  INFO 34879 --- [v3-event] [ntainer#0-2-C-1] c.f.v.d.detection.dlq.DeadLetterService  : [dlq] held car-050#16 partition=5 offset=86385
+2026-12-10T00:24:41.931+09:00  INFO 34879 --- [v3-event] [ntainer#0-2-C-1] c.f.v.d.detection.dlq.DeadLetterService  : [dlq] held car-050#17 partition=5 offset=86395
+2026-12-10T00:24:42.936+09:00  INFO 34879 --- [v3-event] [ntainer#0-2-C-1] c.f.v.d.detection.dlq.DeadLetterService  : [dlq] held car-050#18 partition=5 offset=86411
+2026-12-10T00:24:46.126+09:00  INFO 34879 --- [v3-event] [ntainer#0-2-C-1] c.f.v.d.detection.dlq.DeadLetterService  : [dlq] held car-050#19 partition=5 offset=86462
+2026-12-10T00:24:46.128+09:00  INFO 34879 --- [v3-event] [ntainer#0-2-C-1] c.f.v.d.detection.dlq.DeadLetterService  : [dlq] held car-050#20 partition=5 offset=86443
+2026-12-10T00:24:46.129+09:00  INFO 34879 --- [v3-event] [ntainer#0-2-C-1] c.f.v.d.detection.dlq.DeadLetterService  : [dlq] held car-050#21 partition=5 offset=86460
+2026-12-10T00:24:46.947+09:00  INFO 34879 --- [v3-event] [ntainer#0-2-C-1] c.f.v.d.detection.dlq.DeadLetterService  : [dlq] held car-050#22 partition=5 offset=86480
+2026-12-10T00:24:47.939+09:00  INFO 34879 --- [v3-event] [ntainer#0-2-C-1] c.f.v.d.detection.dlq.DeadLetterService  : [dlq] held car-050#23 partition=5 offset=86500
+2026-12-10T00:24:48.934+09:00  INFO 34879 --- [v3-event] [ntainer#0-2-C-1] c.f.v.d.detection.dlq.DeadLetterService  : [dlq] held car-050#24 partition=5 offset=86517
+2026-12-10T00:24:49.933+09:00  INFO 34879 --- [v3-event] [ntainer#0-2-C-1] c.f.v.d.detection.dlq.DeadLetterService  : [dlq] held car-050#25 partition=5 offset=86529
+2026-12-10T00:24:50.938+09:00  INFO 34879 --- [v3-event] [ntainer#0-2-C-1] c.f.v.d.detection.dlq.DeadLetterService  : [dlq] held car-050#26 partition=5 offset=86547
+2026-12-10T00:24:54.934+09:00  INFO 34879 --- [v3-event] [ntainer#0-2-C-1] c.f.v.d.detection.dlq.DeadLetterService  : [dlq] held car-050#27 partition=5 offset=86602
+2026-12-10T00:24:54.939+09:00  INFO 34879 --- [v3-event] [ntainer#0-2-C-1] c.f.v.d.detection.dlq.DeadLetterService  : [dlq] held car-050#28 partition=5 offset=86575
+2026-12-10T00:24:54.941+09:00  INFO 34879 --- [v3-event] [ntainer#0-2-C-1] c.f.v.d.detection.dlq.DeadLetterService  : [dlq] held car-050#29 partition=5 offset=86589
+2026-12-10T00:24:54.948+09:00  INFO 34879 --- [v3-event] [ntainer#0-2-C-1] c.f.v.d.detection.dlq.DeadLetterService  : [dlq] held car-050#30 partition=5 offset=86603

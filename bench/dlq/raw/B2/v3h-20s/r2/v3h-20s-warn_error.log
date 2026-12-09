@@ -1,0 +1,28 @@
+2026-12-10T00:39:30.865+09:00  WARN 36745 --- [v3-event] [ntainer#0-2-C-1] com.zaxxer.hikari.pool.ProxyConnection   : HikariPool-1 - Connection org.postgresql.jdbc.PgConnection@7655eef6 marked as broken because of SQLSTATE(57P01), ErrorCode(0)
+2026-12-10T00:39:30.865+09:00  WARN 36745 --- [v3-event] [ntainer#0-0-C-1] com.zaxxer.hikari.pool.ProxyConnection   : HikariPool-1 - Connection org.postgresql.jdbc.PgConnection@fc934c0 marked as broken because of SQLSTATE(57P01), ErrorCode(0)
+2026-12-10T00:39:30.865+09:00  WARN 36745 --- [v3-event] [ntainer#0-1-C-1] com.zaxxer.hikari.pool.ProxyConnection   : HikariPool-1 - Connection org.postgresql.jdbc.PgConnection@5fde1d64 marked as broken because of SQLSTATE(57P01), ErrorCode(0)
+2026-12-10T00:39:30.868+09:00  WARN 36745 --- [v3-event] [ntainer#0-1-C-1] o.h.engine.jdbc.spi.SqlExceptionHelper   : SQL Error: 0, SQLState: 57P01
+2026-12-10T00:39:30.868+09:00 ERROR 36745 --- [v3-event] [ntainer#0-1-C-1] o.h.engine.jdbc.spi.SqlExceptionHelper   : FATAL: terminating connection due to administrator command
+2026-12-10T00:39:30.868+09:00  WARN 36745 --- [v3-event] [ntainer#0-2-C-1] o.h.engine.jdbc.spi.SqlExceptionHelper   : SQL Error: 0, SQLState: 57P01
+2026-12-10T00:39:30.868+09:00  WARN 36745 --- [v3-event] [ntainer#0-0-C-1] o.h.engine.jdbc.spi.SqlExceptionHelper   : SQL Error: 0, SQLState: 57P01
+2026-12-10T00:39:30.868+09:00  WARN 36745 --- [v3-event] [ntainer#0-1-C-1] o.h.engine.jdbc.spi.SqlExceptionHelper   : SQL Error: 0, SQLState: 08006
+2026-12-10T00:39:30.868+09:00 ERROR 36745 --- [v3-event] [ntainer#0-2-C-1] o.h.engine.jdbc.spi.SqlExceptionHelper   : FATAL: terminating connection due to administrator command
+2026-12-10T00:39:30.868+09:00 ERROR 36745 --- [v3-event] [ntainer#0-0-C-1] o.h.engine.jdbc.spi.SqlExceptionHelper   : FATAL: terminating connection due to administrator command
+2026-12-10T00:39:30.868+09:00  WARN 36745 --- [v3-event] [ntainer#0-2-C-1] o.h.engine.jdbc.spi.SqlExceptionHelper   : SQL Error: 0, SQLState: 08006
+2026-12-10T00:39:30.868+09:00 ERROR 36745 --- [v3-event] [ntainer#0-1-C-1] o.h.engine.jdbc.spi.SqlExceptionHelper   : An I/O error occurred while sending to the backend.
+2026-12-10T00:39:30.868+09:00  WARN 36745 --- [v3-event] [ntainer#0-0-C-1] o.h.engine.jdbc.spi.SqlExceptionHelper   : SQL Error: 0, SQLState: 08006
+2026-12-10T00:39:30.868+09:00 ERROR 36745 --- [v3-event] [ntainer#0-2-C-1] o.h.engine.jdbc.spi.SqlExceptionHelper   : An I/O error occurred while sending to the backend.
+2026-12-10T00:39:30.868+09:00 ERROR 36745 --- [v3-event] [ntainer#0-0-C-1] o.h.engine.jdbc.spi.SqlExceptionHelper   : An I/O error occurred while sending to the backend.
+2026-12-10T00:39:30.871+09:00 ERROR 36745 --- [v3-event] [ntainer#0-0-C-1] o.s.t.i.TransactionInterceptor           : Application exception overridden by rollback exception
+2026-12-10T00:39:30.871+09:00 ERROR 36745 --- [v3-event] [ntainer#0-1-C-1] o.s.t.i.TransactionInterceptor           : Application exception overridden by rollback exception
+2026-12-10T00:39:30.871+09:00 ERROR 36745 --- [v3-event] [ntainer#0-2-C-1] o.s.t.i.TransactionInterceptor           : Application exception overridden by rollback exception
+2026-12-10T00:39:30.872+09:00  WARN 36745 --- [v3-event] [ntainer#0-2-C-1] c.f.v.d.detection.service.ChunkHandler   : [retry] car-052#7 attempt 1/3 JpaSystemException
+2026-12-10T00:39:30.872+09:00  WARN 36745 --- [v3-event] [ntainer#0-1-C-1] c.f.v.d.detection.service.ChunkHandler   : [retry] car-081#5 attempt 1/3 JpaSystemException
+2026-12-10T00:39:30.872+09:00  WARN 36745 --- [v3-event] [ntainer#0-0-C-1] c.f.v.d.detection.service.ChunkHandler   : [retry] car-069#6 attempt 1/3 JpaSystemException
+2026-12-10T00:39:30.873+09:00  WARN 36745 --- [v3-event] [ntainer#0-2-C-1] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@2ca36cd7 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-10T00:39:30.873+09:00  WARN 36745 --- [v3-event] [ntainer#0-0-C-1] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@471c2dc6 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-10T00:39:30.873+09:00  WARN 36745 --- [v3-event] [ntainer#0-1-C-1] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@473c974f (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-10T00:39:30.873+09:00  WARN 36745 --- [v3-event] [ntainer#0-1-C-1] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@d6d635b (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-10T00:39:30.873+09:00  WARN 36745 --- [v3-event] [ntainer#0-0-C-1] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@38e4efed (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-10T00:39:30.873+09:00  WARN 36745 --- [v3-event] [ntainer#0-2-C-1] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@1e78949b (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-12-10T00:39:30.873+09:00  WARN 36745 --- [v3-event] [ntainer#0-1-C-1] com.zaxxer.hikari.pool.PoolBase          : HikariPool-1 - Failed to validate connection org.postgresql.jdbc.PgConnection@71769e5b (This connection has been closed.). Possibly consider using a shorter maxLifetime value.

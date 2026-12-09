@@ -1,0 +1,19 @@
+2026-12-10T00:08:17.071+09:00  WARN 32830 --- [v3-event] [ntainer#0-0-C-1] c.f.v.d.detection.dlq.DeadLetterService  : [dlq] failed car-007#20 partition=0 offset=80688 → hold vehicle (IllegalStateException: [fault] injected failure car-007#20)
+2026-12-10T00:08:18.011+09:00  INFO 32830 --- [v3-event] [ntainer#0-0-C-1] c.f.v.d.detection.dlq.DeadLetterService  : [dlq] held car-007#21 partition=0 offset=80689
+2026-12-10T00:08:19.011+09:00  INFO 32830 --- [v3-event] [ntainer#0-0-C-1] c.f.v.d.detection.dlq.DeadLetterService  : [dlq] held car-007#22 partition=0 offset=80690
+2026-12-10T00:08:49.013+09:00  INFO 32830 --- [v3-event] [ntainer#0-0-C-1] c.f.v.d.detection.dlq.DeadLetterService  : [dlq] held car-007#23 partition=0 offset=80845
+2026-12-10T00:08:50.019+09:00  INFO 32830 --- [v3-event] [ntainer#0-0-C-1] c.f.v.d.detection.dlq.DeadLetterService  : [dlq] held car-007#24 partition=0 offset=80865
+2026-12-10T00:08:51.009+09:00  INFO 32830 --- [v3-event] [ntainer#0-0-C-1] c.f.v.d.detection.dlq.DeadLetterService  : [dlq] held car-007#25 partition=0 offset=80882
+2026-12-10T00:08:52.016+09:00  INFO 32830 --- [v3-event] [ntainer#0-0-C-1] c.f.v.d.detection.dlq.DeadLetterService  : [dlq] held car-007#26 partition=0 offset=80897
+2026-12-10T00:08:53.003+09:00  INFO 32830 --- [v3-event] [ntainer#0-0-C-1] c.f.v.d.detection.dlq.DeadLetterService  : [dlq] held car-007#27 partition=0 offset=80909
+2026-12-10T00:08:54.024+09:00  INFO 32830 --- [v3-event] [ntainer#0-0-C-1] c.f.v.d.detection.dlq.DeadLetterService  : [dlq] held car-007#28 partition=0 offset=80922
+2026-12-10T00:08:55.015+09:00  INFO 32830 --- [v3-event] [ntainer#0-0-C-1] c.f.v.d.detection.dlq.DeadLetterService  : [dlq] held car-007#29 partition=0 offset=80934
+2026-12-10T00:08:56.013+09:00  INFO 32830 --- [v3-event] [ntainer#0-0-C-1] c.f.v.d.detection.dlq.DeadLetterService  : [dlq] held car-007#30 partition=0 offset=80943
+2026-12-10T00:08:57.005+09:00  INFO 32830 --- [v3-event] [ntainer#0-0-C-1] c.f.v.d.detection.dlq.DeadLetterService  : [dlq] held car-007#31 partition=0 offset=80951
+2026-12-10T00:08:58.004+09:00  INFO 32830 --- [v3-event] [ntainer#0-0-C-1] c.f.v.d.detection.dlq.DeadLetterService  : [dlq] held car-007#32 partition=0 offset=80959
+2026-12-10T00:09:00.002+09:00  INFO 32830 --- [v3-event] [ntainer#0-0-C-1] c.f.v.d.detection.dlq.DeadLetterService  : [dlq] held car-007#34 partition=0 offset=80967
+2026-12-10T00:09:01.012+09:00  INFO 32830 --- [v3-event] [ntainer#0-0-C-1] c.f.v.d.detection.dlq.DeadLetterService  : [dlq] held car-007#35 partition=0 offset=80971
+2026-12-10T00:09:01.261+09:00  INFO 32830 --- [v3-event] [ntainer#0-0-C-1] c.f.v.d.detection.dlq.DeadLetterService  : [dlq] held car-007#33 partition=0 offset=80972
+2026-12-10T00:09:02.014+09:00  INFO 32830 --- [v3-event] [ntainer#0-0-C-1] c.f.v.d.detection.dlq.DeadLetterService  : [dlq] held car-007#36 partition=0 offset=80976
+2026-12-10T00:09:03.012+09:00  INFO 32830 --- [v3-event] [ntainer#0-0-C-1] c.f.v.d.detection.dlq.DeadLetterService  : [dlq] held car-007#37 partition=0 offset=80979
+2026-12-10T00:09:04.005+09:00  INFO 32830 --- [v3-event] [ntainer#0-0-C-1] c.f.v.d.detection.dlq.DeadLetterService  : [dlq] held car-007#38 partition=0 offset=80981
