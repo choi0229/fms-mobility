@@ -163,7 +163,7 @@ class SequenceReorderBufferTest {
         final List<LatePolicy> policies = new ArrayList<>();
 
         FakeHandler() {
-            super(null, null);
+            super(null, null, null, null, null);
         }
 
         @Override

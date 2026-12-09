@@ -23,4 +23,15 @@ public class KafkaTopicConfig {
                 ))
                 .build();
     }
+
+    @Bean
+    public NewTopic deadLetterTopic(V3Properties properties, DlqProperties dlq) {
+        return TopicBuilder.name(dlq.topic())
+                .partitions(properties.partitions())
+                .replicas(1)
+                .configs(Map.of(
+                        "cleanup.policy", "delete", "retention.ms", "604800000"   // 7일: 사람이 보고 다시 넣을 시간
+                ))
+                .build();
+    }
 }

@@ -52,6 +52,7 @@ v3:
   fault:
     pause-at-count: 0
     pause-duration: 0s
+    fail-chunks: [ ]          # 실험용: car-007#20 (매번 실패), car-007#20:2 (처음 2번만 실패)
   ordering:
     mode: partition
     allowed-lateness: 3s     # v2와 같은 값
@@ -61,3 +62,6 @@ v3:
     max-buffer: 10000
   offset:
     commit-interval: 1s
+  dlq:
+    topic: telemetry.dlq
+    max-attempts: 3          # 묶음 탓인 실패를 몇 번 시도한 뒤 DLQ로 보낼지 (DB·연결 장애는 횟수 없이 재시도)

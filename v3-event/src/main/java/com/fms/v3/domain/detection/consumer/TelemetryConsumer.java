@@ -1,6 +1,9 @@
 package com.fms.v3.domain.detection.consumer;
 
 import com.fms.common.telemetry.TelemetryChunk;
+import com.fms.support.global.exception.DomainException;
+import com.fms.v3.domain.detection.dlq.DeadLetterService;
+import com.fms.v3.domain.detection.dlq.VehicleHoldRegistry;
 import com.fms.v3.domain.detection.entity.ChunkMeta;
 import com.fms.v3.domain.detection.offset.OffsetCommitter;
 import com.fms.v3.domain.detection.offset.OffsetTracker;
@@ -26,11 +29,25 @@ public class TelemetryConsumer {
     private final OffsetTracker offsetTracker;
     private final OffsetCommitter offsetCommitter;
     private final JsonConverter json;
+    private final DeadLetterService deadLetterService;
+    private final VehicleHoldRegistry holdRegistry;
 
     @KafkaListener(topics = "${v3.topic}", groupId = "${spring.application.name}")
     public void onMessage(ConsumerRecord<String, String> record, Consumer<?,?> consumer) {
         offsetTracker.received(record.partition(), record.offset());
-        TelemetryChunk chunk = json.read(record.value(), TelemetryChunk.class);
+        TelemetryChunk chunk;
+        try {
+            chunk = json.read(record.value(), TelemetryChunk.class);
+        } catch (DomainException e) {
+            // 몇 번을 다시 읽어도 실패한다. DLQ로 보내고 그 차량(key)을 보류한 뒤 지나간다
+            deadLetterService.unreadable(record.key(), record.value(), record.partition(), record.offset(), e);
+            if (record.key() != null) {
+                holdRegistry.markHeld(record.key());
+            }
+            offsetTracker.completed(record.partition(), record.offset());
+            offsetCommitter.maybeCommit(consumer);
+            return;
+        }
         ChunkMeta meta = ChunkMeta.of(record.partition(), record.offset(), Instant.ofEpochMilli(record.timestamp()), chunk);
         orderingStrategy.onChunk(chunk, meta);
         offsetCommitter.maybeCommit(consumer);
