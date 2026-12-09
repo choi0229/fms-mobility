@@ -56,7 +56,8 @@ v3:
     mode: partition
     allowed-lateness: 3s     # v2와 같은 값
     idle-timeout: 1500ms
-    partition-idle: true    # 유휴를 파티션 단위로 판정 (false = 스레드 단위, 이전 동작)
+    gap-timeout: 3s          # sequence: 앞 번호를 이만큼 기다린 뒤 건너뛴다 (chaos 최대 지연 30초 = x10에서 3초)
+    partition-idle: true     # 유휴를 파티션 단위로 판정 (false = 스레드 단위, 이전 동작)
     max-buffer: 10000
   offset:
     commit-interval: 1s
