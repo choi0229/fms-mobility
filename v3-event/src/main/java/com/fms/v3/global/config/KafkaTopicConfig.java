@@ -9,7 +9,7 @@ import org.springframework.kafka.config.TopicBuilder;
 import java.util.Map;
 
 @Configuration
-@EnableConfigurationProperties(V3Properties.class)
+@EnableConfigurationProperties({V3Properties.class, DlqProperties.class})
 public class KafkaTopicConfig {
 
     // Boot가 만든 KafkaAdmin이 가동 시 이 토픽이 없으면 만든다
