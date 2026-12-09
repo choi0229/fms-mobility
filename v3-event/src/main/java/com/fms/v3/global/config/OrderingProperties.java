@@ -5,8 +5,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import java.time.Duration;
 
 /**
- * @param mode            partition(v3-A) | watermark(v3-B) | sequence(v3-B 비교군)
- * @param allowedLateness watermark: 워터마크 = 파티션에서 본 가장 늦은 발생 시각 − 이 값 (발생 시각 기준, v2와 같은 의미)
+ * @param mode            partition(v3-A) | watermark(v3-B) | sequence(v3-B 비교군) | hybrid(sequence + 워터마크 포기)
+ * @param allowedLateness watermark·hybrid: 워터마크 = 파티션에서 본 가장 늦은 발생 시각 − 이 값 (발생 시각 기준, v2와 같은 의미)
  * @param idleTimeout     watermark: 파티션에 새 레코드가 이만큼(벽시계) 없으면 버퍼를 비운다
  * @param partitionIdle   true면 파티션마다 유휴를 판정한다. false면 컨슈머 스레드 전체가 유휴일 때만 (이전 동작)
  * @param gapTimeout      sequence: 앞 번호를 이만큼(벽시계) 기다려도 오지 않으면 건너뛴다

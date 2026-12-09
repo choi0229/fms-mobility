@@ -1,5 +1,6 @@
 package com.fms.v3.domain.detection.ordering;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.TreeMap;
@@ -73,5 +74,10 @@ public class VehicleQueue {
     void restore(List<Pending> unprocessed){
         unprocessed.forEach(this::add);
         nextSeq = unprocessed.get(0).chunk().chunkSeq();
+    }
+
+    // 기다리는 첫 묶음의 마지막 발생 시각 (혼합 모드의 워터마크 비교용)
+    Instant firstWaitingLastRecordedAt() {
+        return waiting.firstEntry().getValue().meta().lastRecordedAt();
     }
 }
