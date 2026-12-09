@@ -12,6 +12,7 @@
 #   for l in 3s 10s;          do bench/lateness/run.sh v3b $l 3; done
 #   python3 bench/lateness/summarize.py
 #   bench/lateness/run.sh v3s 1s 1          # v3 시퀀스 재정렬, 두 번째 인자 = gap-timeout (bench/seq/sweep.sh)
+#   bench/lateness/run.sh v3h 20s 1         # v3 혼합 재정렬, 두 번째 인자 = allowed-lateness, gap-timeout 3s (bench/hybrid/sweep.sh)
 #   RAW_DIR=$PWD/bench/tail/raw bench/lateness/run.sh v3b 10s 1   # 출력 위치만 바꿔 실행
 #   EXTRA_ARGS="--spring.kafka.listener.poll-timeout=5s" bench/lateness/run.sh v3b 15s 1   # 앱 인자 추가
 #   SIM_EXTRA_ARGS="--drop-ratio=0.01" bench/lateness/run.sh v2 10s 1   # 시뮬레이터 인자 추가
@@ -21,8 +22,8 @@
 #       raw/logs/...-app.log (git 제외)
 set -euo pipefail
 
-# 두 번째 인자: v2·v3b는 허용 지연, v3s는 gap-timeout
-CFG=${1:?v2|v3b|v3s}; LATENESS=${2:?e.g. 3s}; RUNS=${3:-3}
+# 두 번째 인자: v2·v3b·v3h는 허용 지연, v3s는 gap-timeout
+CFG=${1:?v2|v3b|v3s|v3h}; LATENESS=${2:?e.g. 3s}; RUNS=${3:-3}
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 RAW=${RAW_DIR:-$ROOT/bench/lateness/raw}; mkdir -p "$RAW/logs"   # RAW_DIR: 다른 실험이 결과를 따로 둘 때 (예: bench/tail/raw)
 WAIT=${WAIT:-10}
@@ -34,6 +35,8 @@ case $CFG in
        APP_ARGS=(--v3.ordering.mode=watermark --v3.ordering.allowed-lateness=$LATENESS) ;;
   v3s) JAR=$ROOT/v3-event/build/libs/v3-event-0.0.1-SNAPSHOT.jar; PORT=8083; TARGET=v3   # 두 번째 인자 = gap-timeout
        APP_ARGS=(--v3.ordering.mode=sequence --v3.ordering.gap-timeout=$LATENESS) ;;
+  v3h) JAR=$ROOT/v3-event/build/libs/v3-event-0.0.1-SNAPSHOT.jar; PORT=8083; TARGET=v3   # 두 번째 인자 = allowed-lateness
+       APP_ARGS=(--v3.ordering.mode=hybrid --v3.ordering.allowed-lateness=$LATENESS --v3.ordering.gap-timeout=3s) ;;
   *) echo "unknown config: $CFG" >&2; exit 1 ;;
 esac
 APP_ARGS+=(${EXTRA_ARGS:-})   # EXTRA_ARGS: 앱 인자 추가 (예: EXTRA_ARGS="--v3.ordering.partition-idle=false")
