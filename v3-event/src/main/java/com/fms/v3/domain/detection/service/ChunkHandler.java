@@ -61,12 +61,12 @@ public class ChunkHandler {
                 if (FailureClassifier.isInfrastructure(e)) {
                     log.warn("[infra] {}#{} partition={} offset={} {} → retry partition",
                             chunk.vehicleId(), chunk.chunkSeq(), meta.partition(), meta.offset(),
-                            e.getClass().getSimpleName());
+                            e.getClass().getSimpleName(), e);
                     throw e;
                 }
                 if (attempt < dlqProperties.maxAttempts()) {
                     log.warn("[retry] {}#{} attempt {}/{} {}", chunk.vehicleId(), chunk.chunkSeq(),
-                            attempt, dlqProperties.maxAttempts(), e.getClass().getSimpleName());
+                            attempt, dlqProperties.maxAttempts(), e.getClass().getSimpleName(), e);
                     continue;
                 }
                 ProcessOutcome outcome = deadLetterService.failed(chunk, meta, e);
