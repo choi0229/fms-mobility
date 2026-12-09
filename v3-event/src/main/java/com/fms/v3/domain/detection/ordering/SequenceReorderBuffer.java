@@ -99,6 +99,8 @@ public class SequenceReorderBuffer implements OrderingStrategy{
         for (VehicleQueue queue : queues.values()) {
             // 건너뛴 뒤에도 빈 번호가 남을 수 있다(연속 유실). 조건이 안 맞을 때까지 되풀이한다.
             // timeout은 skipGap이 기다림을 새로 세므로 한 번만 걸리고, 이어서 건너뛰는 건 워터마크 조건뿐이다
+            // 처리 실패로 되돌린 묶음(restore)은 빈 번호 없이 대기열 맨 앞에 있다. 재전달을 기다리지 않고 여기서 꺼낸다
+            release(queue, queue.pollReady(now));
             String reason;
             while ((reason = skipReason(queue, now, timeoutMs, watermark)) != null) {
                 log.info("[reorder] gap {} {} skip #{}~#{}",
