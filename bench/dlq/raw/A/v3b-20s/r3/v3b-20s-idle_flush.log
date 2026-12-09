@@ -1,0 +1,14 @@
+2026-12-10T00:15:21.594+09:00  INFO 33709 --- [v3-event] [ntainer#0-2-C-1] c.f.v.d.d.o.WatermarkReorderBuffer       : [reorder] idle flush partition=4 chunks=5
+2026-12-10T00:15:23.396+09:00  INFO 33709 --- [v3-event] [ntainer#0-1-C-1] c.f.v.d.d.o.WatermarkReorderBuffer       : [reorder] idle flush partition=3 chunks=4
+2026-12-10T00:15:23.924+09:00  INFO 33709 --- [v3-event] [ntainer#0-1-C-1] c.f.v.d.d.o.WatermarkReorderBuffer       : [reorder] idle flush partition=2 chunks=5
+2026-12-10T00:15:24.179+09:00  INFO 33709 --- [v3-event] [ntainer#0-2-C-1] c.f.v.d.d.o.WatermarkReorderBuffer       : [reorder] idle flush partition=5 chunks=3
+2026-12-10T00:15:24.583+09:00  INFO 33709 --- [v3-event] [ntainer#0-0-C-1] c.f.v.d.d.o.WatermarkReorderBuffer       : [reorder] idle flush partition=0 chunks=3
+2026-12-10T00:15:27.089+09:00  INFO 33709 --- [v3-event] [ntainer#0-0-C-1] c.f.v.d.d.o.WatermarkReorderBuffer       : [reorder] idle flush partition=1 chunks=2
+2026-12-10T00:15:40.072+09:00  INFO 33709 --- [v3-event] [ntainer#0-0-C-1] c.f.v.d.d.o.WatermarkReorderBuffer       : [reorder] idle flush partition=1 chunks=1
+2026-12-10T00:16:08.516+09:00  INFO 33709 --- [v3-event] [ntainer#0-2-C-1] c.f.v.d.d.o.WatermarkReorderBuffer       : [reorder] idle flush partition=5 chunks=5
+2026-12-10T00:16:09.607+09:00  INFO 33709 --- [v3-event] [ntainer#0-0-C-1] c.f.v.d.d.o.WatermarkReorderBuffer       : [reorder] idle flush partition=0 chunks=6
+2026-12-10T00:16:11.002+09:00  INFO 33709 --- [v3-event] [ntainer#0-2-C-1] c.f.v.d.d.o.WatermarkReorderBuffer       : [reorder] idle flush partition=4 chunks=3
+2026-12-10T00:16:11.424+09:00  INFO 33709 --- [v3-event] [ntainer#0-1-C-1] c.f.v.d.d.o.WatermarkReorderBuffer       : [reorder] idle flush partition=3 chunks=2
+2026-12-10T00:16:11.941+09:00  INFO 33709 --- [v3-event] [ntainer#0-1-C-1] c.f.v.d.d.o.WatermarkReorderBuffer       : [reorder] idle flush partition=2 chunks=2
+2026-12-10T00:16:15.107+09:00  INFO 33709 --- [v3-event] [ntainer#0-0-C-1] c.f.v.d.d.o.WatermarkReorderBuffer       : [reorder] idle flush partition=1 chunks=3
+2026-12-10T00:16:15.833+09:00  INFO 33709 --- [v3-event] [ntainer#0-1-C-1] c.f.v.d.d.o.WatermarkReorderBuffer       : [reorder] idle flush partition=2 chunks=1

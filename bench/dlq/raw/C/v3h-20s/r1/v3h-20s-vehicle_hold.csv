@@ -1,0 +1,2 @@
+vehicle_id,chunk_seq,reason,held_at
+car-050,,unreadable: DomainException: Json 데이터 처리 중 에러가 발생하였습니다.,2026-12-09 15:24:21.423818+00

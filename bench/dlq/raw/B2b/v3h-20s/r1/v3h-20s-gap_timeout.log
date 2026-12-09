@@ -1,0 +1,6 @@
+2026-12-10T00:48:28.778+09:00  INFO 37833 --- [v3-event] [ntainer#0-2-C-1] c.f.v.d.d.o.SequenceReorderBuffer        : [reorder] gap timeout car-080 skip #2~#2
+2026-12-10T00:48:28.783+09:00  INFO 37833 --- [v3-event] [ntainer#0-2-C-1] c.f.v.d.d.o.SequenceReorderBuffer        : [reorder] gap timeout car-000 skip #2~#2
+2026-12-10T00:48:28.789+09:00  INFO 37833 --- [v3-event] [ntainer#0-2-C-1] c.f.v.d.d.o.SequenceReorderBuffer        : [reorder] gap timeout car-082 skip #1~#1
+2026-12-10T00:48:28.791+09:00  INFO 37833 --- [v3-event] [ntainer#0-0-C-1] c.f.v.d.d.o.SequenceReorderBuffer        : [reorder] gap timeout car-097 skip #1~#1
+2026-12-10T00:48:28.802+09:00  INFO 37833 --- [v3-event] [ntainer#0-0-C-1] c.f.v.d.d.o.SequenceReorderBuffer        : [reorder] gap timeout car-009 skip #3~#3
+2026-12-10T00:48:28.808+09:00  INFO 37833 --- [v3-event] [ntainer#0-1-C-1] c.f.v.d.d.o.SequenceReorderBuffer        : [reorder] gap timeout car-027 skip #3~#3

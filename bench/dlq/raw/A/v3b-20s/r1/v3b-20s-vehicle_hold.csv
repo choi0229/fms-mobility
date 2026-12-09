@@ -1,0 +1,2 @@
+vehicle_id,chunk_seq,reason,held_at
+car-007,20,IllegalStateException: [fault] injected failure car-007#20,2026-12-09 15:04:47.238929+00
