@@ -14,6 +14,9 @@ import java.util.Random;
  */
 public class ChaosPlanner {
 
+    // 유실은 지연과 다른 난수열로 정한다. dropRatio를 바꿔도 남은 묶음의 지연은 그대로다
+    private static final long DROP_SALT = 0x5DEECE66DL;
+
     private static final Comparator<TelemetryChunk> NOMAL_ORDER = Comparator
             .comparing(TelemetryChunk::sentAt)
             .thenComparing(TelemetryChunk::vehicleId)
@@ -21,19 +24,25 @@ public class ChaosPlanner {
 
     public ChaosPlan plan(List<TelemetryChunk> chunks, ChaosOptions options) {
         Random random = new Random(options.seed());
+        Random dropRandom = new Random(options.seed() ^ DROP_SALT);
         List<TelemetryChunk> ordered = chunks.stream().sorted(NOMAL_ORDER).toList();
 
         List<Delivery> deliveries = new ArrayList<>();
+        List<TelemetryChunk> dropped = new ArrayList<>();
         for (TelemetryChunk chunk : ordered) {
             long delay = randomBetween(random, 0, options.baseJitterMillis());
             if (random.nextDouble() < options.delayedRatio()) {
                 delay += randomBetween(random, options.minExtraDelayMillis(), options.maxExtraDelayMillis());
             }
+            if (dropRandom.nextDouble() < options.dropRatio()) {
+                dropped.add(chunk);
+                continue;
+            }
             deliveries.add(new Delivery(chunk, chunk.sentAt().plusMillis(delay)));
         }
 
         deliveries.sort(Comparator.comparing((Delivery::deliverAt)));
-        return new ChaosPlan(deliveries);
+        return new ChaosPlan(deliveries, dropped);
     }
 
     private static long randomBetween(Random random, long min, long max) {

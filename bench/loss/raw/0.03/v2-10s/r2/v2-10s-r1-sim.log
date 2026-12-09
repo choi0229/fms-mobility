@@ -1,0 +1,17 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.5.7)
+
+2026-12-09T16:06:20.613+09:00  INFO 10105 --- [simulator] [           main] com.fms.simulator.SimulatorApplication   : Starting SimulatorApplication v0.0.1-SNAPSHOT using Java 21.0.12.1 with PID 10105 (/Users/user/Documents/GitHub/fms-mobility/simulator/build/libs/simulator-0.0.1-SNAPSHOT.jar started by user in /Users/user/Documents/GitHub/fms-mobility/simulator)
+2026-12-09T16:06:20.615+09:00  INFO 10105 --- [simulator] [           main] com.fms.simulator.SimulatorApplication   : No active profile set, falling back to 1 default profile: "default"
+2026-12-09T16:06:20.913+09:00  INFO 10105 --- [simulator] [           main] com.fms.simulator.SimulatorApplication   : Started SimulatorApplication in 0.453 seconds (process running for 0.639)
+2026-12-09T16:06:21.190+09:00  INFO 10105 --- [simulator] [           main] com.fms.simulator.SimulatorRunner        : [chaos] dropped 93/3248 chunks
+2026-12-09T16:07:39.663+09:00  INFO 10105 --- [simulator] [           main] com.fms.simulator.SimulatorRunner        : [v2] chunk status: {"data":{"counts":{"PENDING":0,"PROCESSED":3115,"LATE":40},"latencyP50Ms":1494.703,"latencyP99Ms":2175.94972,"instances":[{"instanceId":"v2-a","chunks":3115,"vehicles":100}]}}
+2026-12-09T16:07:39.693+09:00  INFO 10105 --- [simulator] [           main] com.fms.simulator.SimulatorRunner        : | 조건 | 역순 도착 | 전송 실패 | 누락률 | 중복률 | 순서 오류율 | 오탐 | Precision | Recall | 트립 완전 일치율 |
+2026-12-09T16:07:39.695+09:00  INFO 10105 --- [simulator] [           main] com.fms.simulator.SimulatorRunner        : | reordered + c8 (x10.0) | 203/3155 | 0 | 6.7% | 0.0% | 0.0% | 26 | 95.6% | 93.3% | 84.5% |

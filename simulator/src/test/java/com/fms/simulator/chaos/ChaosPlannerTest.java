@@ -48,7 +48,30 @@ class ChaosPlannerTest {
 
     @Test
     void 지연_비율은_0과_1_사이여야_한다() {
-        assertThatThrownBy(() -> new ChaosOptions(0, 0, 1.5, 0, 0))
+        assertThatThrownBy(() -> new ChaosOptions(0, 0, 1.5, 0, 0, 0))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void 유실_비율이_0이면_기존_계획과_같다() {
+        assertThat(planner.plan(dataset.chunks(), ChaosOptions.reordered(1).withDropRatio(0)))
+                .isEqualTo(planner.plan(dataset.chunks(), ChaosOptions.reordered(1)));
+    }
+
+    @Test
+    void 유실된_묶음은_보내지_않고_남은_묶음의_도착_시각은_그대로다() {
+        ChaosPlan full = planner.plan(dataset.chunks(), ChaosOptions.reordered(1));
+        ChaosPlan lossy = planner.plan(dataset.chunks(), ChaosOptions.reordered(1).withDropRatio(0.1));
+
+        assertThat(lossy.dropped()).isNotEmpty();
+        assertThat(lossy.deliveries().size() + lossy.dropped().size()).isEqualTo(dataset.chunks().size());
+        assertThat(full.deliveries()).containsAll(lossy.deliveries());
+        assertThat(lossy.deliveries()).extracting(Delivery::chunk).doesNotContainAnyElementsOf(lossy.dropped());
+    }
+
+    @Test
+    void 유실_비율이_범위를_벗어나면_거부한다() {
+        assertThatThrownBy(() -> ChaosOptions.reordered(1).withDropRatio(1.5))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 }

@@ -14,7 +14,8 @@ public record ChaosOptions(
         long baseJitterMillis,
         double delayedRatio,
         long minExtraDelayMillis,
-        long maxExtraDelayMillis
+        long maxExtraDelayMillis,
+        double dropRatio
 ) {
     public ChaosOptions {
         if(baseJitterMillis < 0 || minExtraDelayMillis < 0 || maxExtraDelayMillis < minExtraDelayMillis) {
@@ -23,15 +24,22 @@ public record ChaosOptions(
         if(delayedRatio < 0 || delayedRatio > 1) {
             throw new IllegalArgumentException("delayedRatio는 0~1: " + delayedRatio);
         }
+        if(dropRatio < 0 || dropRatio > 1) {
+            throw new IllegalArgumentException("dropRatio는 0~1: " + dropRatio);
+        }
     }
 
     // 지연 없음: 모든 묶음이 sentAt에 도착
     public static ChaosOptions off() {
-        return new ChaosOptions(0, 0, 0.0, 0, 0);
+        return new ChaosOptions(0, 0, 0.0, 0, 0, 0.0);
     }
 
     // 시작용 기본값: 0~200ms 흔들림, 10%는 5~30초 추가 지연
     public static ChaosOptions reordered(long seed) {
-        return new ChaosOptions(seed, 200, 0.1, 5_000, 30_000);
+        return new ChaosOptions(seed, 200, 0.1, 5_000, 30_000, 0.0);
+    }
+
+    public ChaosOptions withDropRatio(double dropRatio) {
+        return new ChaosOptions(seed, baseJitterMillis, delayedRatio, minExtraDelayMillis, maxExtraDelayMillis, dropRatio);
     }
 }
