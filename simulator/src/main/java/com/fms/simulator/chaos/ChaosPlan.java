@@ -1,14 +1,17 @@
 package com.fms.simulator.chaos;
 
+import com.fms.common.telemetry.TelemetryChunk;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 // 도착 시간 순으로 정렬된 전송 계획
-public record ChaosPlan(List<Delivery> deliveries) {
+public record ChaosPlan(List<Delivery> deliveries, List<TelemetryChunk> dropped) {
 
     public ChaosPlan {
         deliveries = List.copyOf(deliveries);
+        dropped = List.copyOf(dropped);
     }
 
     /**

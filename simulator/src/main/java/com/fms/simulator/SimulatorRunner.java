@@ -35,6 +35,7 @@ import java.util.List;
  *   생성: ./gradlew :simulator:bootRun --args='--mode=generate --vehicles=10 --seed=42 --out=data/golden/seed42'
  *   재생: ./gradlew :simulator:bootRun --args='--mode=replay --in=data/golden/seed42 --target=v1
  *                                             --chaos=reordered --chaos-seed=1 --concurrency=1 --speed=10'
+ *   유실: 위 명령에 --drop-ratio=0.01 (묶음의 1%를 보내지 않음, 기본 0)
  */
 @Component
 public class SimulatorRunner implements ApplicationRunner {
@@ -85,9 +86,11 @@ public class SimulatorRunner implements ApplicationRunner {
         double speed = Double.parseDouble(option(args, "speed", "10"));
         int concurrency = Integer.parseInt(option(args, "concurrency", "1"));
         long chaosSeed = Long.parseLong(option(args, "chaos-seed", "1"));
-        ChaosOptions chaos = "reordered".equals(option(args, "chaos", "off"))
+        double dropRatio = Double.parseDouble(option(args, "drop-ratio", "0"));
+        ChaosOptions chaos = ("reordered".equals(option(args, "chaos", "off"))
                 ? ChaosOptions.reordered(chaosSeed)
-                : ChaosOptions.off();
+                : ChaosOptions.off())
+                .withDropRatio(dropRatio);
 
         ChaosPlan plan = new ChaosPlanner().plan(dataset.chunks(), chaos);
         Replayer replayer = new Replayer(emitterFor(target), Sleeper.REAL);
@@ -114,11 +117,16 @@ public class SimulatorRunner implements ApplicationRunner {
         int concurrency = Integer.parseInt(option(args, "concurrency", "1"));
         String chaosName = option(args, "chaos", "off");
         long chaosSeed = Long.parseLong(option(args, "chaos-seed", "1"));
-        ChaosOptions chaos = "reordered".equals(chaosName) ? ChaosOptions.reordered(chaosSeed) : ChaosOptions.off();
+        double dropRatio = Double.parseDouble(option(args, "drop-ratio", "0"));
+        ChaosOptions chaos = ("reordered".equals(chaosName) ? ChaosOptions.reordered(chaosSeed) : ChaosOptions.off())
+                .withDropRatio(dropRatio);
 
         restClient.delete().uri(admin + "/reset").retrieve().toBodilessEntity();
 
         ChaosPlan plan = new ChaosPlanner().plan(dataset.chunks(), chaos);
+        if (!plan.dropped().isEmpty()) {
+            log.info("[chaos] dropped {}/{} chunks", plan.dropped().size(), dataset.chunks().size());
+        }
         ReplayReport report = new Replayer(emitterFor(target), Sleeper.REAL)
                 .replay(plan, speed, concurrency);
         if (environment.getProperty("simulator.await." + target, Boolean.class, false)) {
