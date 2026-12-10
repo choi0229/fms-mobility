@@ -83,6 +83,29 @@ class VehicleQueueTest {
         assertThat(drained.gapExpired(1_000_000, 1)).isFalse();
     }
 
+    @Test
+    void notBefore가_기다림_시작보다_늦으면_그때부터_센다() {
+        VehicleQueue queue = new VehicleQueue("car-1", 0);
+        queue.add(pending(2));
+        queue.pollReady(1_000);                          // #0을 1,000ms부터 기다림
+
+        // notBefore 1,500ms: 1,500ms부터 센다
+        assertThat(queue.gapExpired(2_000, 1_000, 1_500)).isFalse();   // notBefore가 없었다면 만료
+        assertThat(queue.gapExpired(2_499, 1_000, 1_500)).isFalse();
+        assertThat(queue.gapExpired(2_500, 1_000, 1_500)).isTrue();
+
+        // notBefore가 기다림 시작보다 이르면 기다림 시작부터 센다
+        assertThat(queue.gapExpired(1_999, 1_000, 500)).isFalse();
+        assertThat(queue.gapExpired(2_000, 1_000, 500)).isTrue();
+        assertThat(queue.gapExpired(2_000, 1_000, Long.MIN_VALUE)).isTrue();
+    }
+
+    @Test
+    void 기다리는_중이_아니면_notBefore와_상관없이_만료가_아니다() {
+        VehicleQueue queue = new VehicleQueue("car-1", 0);
+        assertThat(queue.gapExpired(1_000_000, 1, 0)).isFalse();
+    }
+
     private static Pending pending(long seq) {
         TelemetryChunk chunk = new TelemetryChunk("car-1", seq, Protocol.PROTOCOL_B, List.of(), List.of(), Instant.EPOCH);
         return new Pending(chunk, new ChunkMeta(0, seq, Instant.EPOCH, Instant.EPOCH, Instant.EPOCH));

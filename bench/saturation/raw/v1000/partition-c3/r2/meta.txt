@@ -1,0 +1,13 @@
+data=v1000 chunks=32547 mode=partition place=c3 run=r2 label=partition-c3
+mode_args=--v3.ordering.mode=partition
+lag_before=0
+replay_start=1796872666.262
+replay_end=1796872670.555
+offsets_before=3256051
+offsets_after=3288598
+offsets_added=32547
+replay_line=[replay] target=v3, chaos=ChaosOptions[seed=1, baseJitterMillis=200, delayedRatio=0.1, minExtraDelayMillis=5000, maxExtraDelayMillis=30000, dropRatio=0.0], concurrency=8, speed=Infinity, reordered=2240/32547, sent=32547, failed=0, elapsed=2515ms
+app_start_a=1796872673.561
+app_up_a=1796872676.030
+verify_start=1796872676.046
+verify_end=1796872703.897

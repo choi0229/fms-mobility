@@ -36,14 +36,17 @@ import java.util.List;
  *   재생: ./gradlew :simulator:bootRun --args='--mode=replay --in=data/golden/seed42 --target=v1
  *                                             --chaos=reordered --chaos-seed=1 --concurrency=1 --speed=10'
  *   유실: 위 명령에 --drop-ratio=0.01 (묶음의 1%를 보내지 않음, 기본 0)
+ *   채점만: --mode=verify --in=data/golden/seed42-v5000 --target=v3 --await-timeout=600 (미리 쌓아 둔 묶음을 앱이 다 처리할 때까지 기다림)
+ *   --await-poll=5000 (stats 확인 간격 ms, 기본 200)
  */
 @Component
 public class SimulatorRunner implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(SimulatorRunner.class);
     private static final String KAFKA_PREFIX = "kafka:";
-    private static final long AWAIT_TIMEOUT_MILLIS = 120_000;
     private static final long AWAIT_POLL_MILLIS = 200;
+    private static final long DEFAULT_AWAIT_TIMEOUT_SECONDS = 120;
+    private static final long DEFAULT_AWAIT_POLL_MILLIS = 200;
 
     private final Environment environment;
     private final RestClient restClient;
@@ -65,7 +68,8 @@ public class SimulatorRunner implements ApplicationRunner {
             case "generate" -> generate(args);
             case "replay" -> replay(args);
             case "experiment" -> experiment(args);
-            default -> log.info("--mode=generate 또는 --mode=replay 를 지정하세요");
+            case "verify" -> verify(args);
+            default -> log.info("--mode=generate | replay | experiment | verify 중 하나를 지정하세요");
         }
     }
 
@@ -130,7 +134,7 @@ public class SimulatorRunner implements ApplicationRunner {
         ReplayReport report = new Replayer(emitterFor(target), Sleeper.REAL)
                 .replay(plan, speed, concurrency);
         if (environment.getProperty("simulator.await." + target, Boolean.class, false)) {
-            awaitProcessed(target, admin, report.sent());
+            awaitProcessed(target, admin, report.sent(), awaitTimeoutMillis(args), awaitPollMillis(args));
             String stats = restClient.get().uri(admin + "/stats").retrieve().body(String.class);
             log.info("[{}] stats: {}", target, stats);
         }
@@ -141,17 +145,8 @@ public class SimulatorRunner implements ApplicationRunner {
             log.info("[{}] chunk status: {}", target, stats);
         }
 
-        EventsResponse response = restClient.get().uri(admin + "/events").retrieve().body(EventsResponse.class);
-        List<TripEvent> actual = response == null || response.data() == null ? List.of() : response.data();
-        VerificationResult result = new SequenceVerifier().verify(dataset.groundTruth(), actual);
-
-        log.info("| 조건 | 역순 도착 | 전송 실패 | 누락률 | 중복률 | 순서 오류율 | 오탐 | Precision | Recall | 트립 완전 일치율 |");
-        log.info("| {} + c{} (x{}) | {}/{} | {} | {} | {} | {} | {} | {} | {} | {} |",
-                chaosName, concurrency, speed,
-                plan.reorderedCount(), plan.deliveries().size(), report.failed(),
-                percent(result.missingRate()), percent(result.duplicateRate()), percent(result.outOfOrderRate()),
-                result.unexpected(), percent(result.precision()), percent(result.recall()),
-                percent(result.tripExactMatchRate()));
+        printResult(dataset, admin, chaosName + " + c" + concurrency + " (x" + speed + ")",
+                plan.reorderedCount() + "/" + plan.deliveries().size(), report.failed());
     }
 
     private static String percent(double ratio) {
@@ -171,11 +166,15 @@ public class SimulatorRunner implements ApplicationRunner {
         return new HttpEmitter(restClient, address);
     }
 
+    private long awaitTimeoutMillis(ApplicationArguments args) {
+        return Long.parseLong(option(args, "await-timeout", String.valueOf(DEFAULT_AWAIT_TIMEOUT_SECONDS))) * 1000;
+    }
+
     // 비동기 처리: stats의 processed가 보낸 수에 도달할 때까지 기다린다
-    private void awaitProcessed(String target, String admin, int expected) throws InterruptedException {
+    private void awaitProcessed(String target, String admin, int expected, long timeoutMillis, long pollMillis) throws InterruptedException {
         long start = System.currentTimeMillis();
         long processed = -1;
-        while(System.currentTimeMillis() - start < AWAIT_TIMEOUT_MILLIS) {
+        while(System.currentTimeMillis() - start < timeoutMillis) {
             String body = restClient.get().uri(admin + "/stats").retrieve().body(String.class);
             processed = readProcessed(body);
             if (processed >= expected) {
@@ -183,7 +182,7 @@ public class SimulatorRunner implements ApplicationRunner {
                         System.currentTimeMillis() - start);
                 return;
             }
-            Thread.sleep(AWAIT_POLL_MILLIS);
+            Thread.sleep(pollMillis);
         }
         log.warn("[{}] await timeout: processed {}/{}", target, processed, expected);
     }
@@ -194,5 +193,41 @@ public class SimulatorRunner implements ApplicationRunner {
         } catch (JsonProcessingException e) {
             return -1;
         }
+    }
+
+    /**
+     * 재생 없이 채점만 한다. 토픽에 미리 넣어 둔 묶음(--mode=replay)을 앱이 다 처리할 때까지 기다린 뒤 결과표 한 줄을 출력한다.
+     * 포화 처리량 측정용: 앱을 끈 채 묶음을 쌓아 두고, 앱을 켜서 비우는 속도를 잰다. reset은 하지 않는다.
+     * 예: --mode=verify --in=data/golden/seed42-v5000 --target=v3 --await-timeout=600 --label=drain
+     *     --expected 생략 시 데이터 묶음 수 (유실 없이 쌓았을 때)
+     */
+    private void verify(ApplicationArguments args) throws InterruptedException {
+        GoldenDataset dataset = files.read(Path.of(option(args, "in", "data/golden/seed42")));
+        String target = option(args, "target", "v3");
+        String admin = environment.getRequiredProperty("simulator.admin." + target);
+        int expected = Integer.parseInt(option(args, "expected", String.valueOf(dataset.chunks().size())));
+
+        awaitProcessed(target, admin, expected, awaitTimeoutMillis(args), awaitPollMillis(args));
+        String stats = restClient.get().uri(admin + "/stats").retrieve().body(String.class);
+        log.info("[{}] stats: {}", target, stats);
+        printResult(dataset, admin, option(args, "label", "verify"), "-", 0);
+    }
+
+    // 결과표 한 줄. 열 순서는 기존과 같다 (bench 스크립트가 이 순서로 읽는다)
+    private void printResult(GoldenDataset dataset, String admin, String label, String reordered, int failed) {
+        EventsResponse response = restClient.get().uri(admin + "/events").retrieve().body(EventsResponse.class);
+        List<TripEvent> actual = response == null || response.data() == null ? List.of() : response.data();
+        VerificationResult result = new SequenceVerifier().verify(dataset.groundTruth(), actual);
+
+        log.info("| 조건 | 역순 도착 | 전송 실패 | 누락률 | 중복률 | 순서 오류율 | 오탐 | Precision | Recall | 트립 완전 일치율 |");
+        log.info("| {} | {} | {} | {} | {} | {} | {} | {} | {} | {} |",
+                label, reordered, failed,
+                percent(result.missingRate()), percent(result.duplicateRate()), percent(result.outOfOrderRate()),
+                result.unexpected(), percent(result.precision()), percent(result.recall()),
+                percent(result.tripExactMatchRate()));
+    }
+
+    private long awaitPollMillis(ApplicationArguments args) {
+        return Long.parseLong(option(args, "await-poll", String.valueOf(DEFAULT_AWAIT_POLL_MILLIS)));
     }
 }

@@ -1,0 +1,18 @@
+t,state,wait_event_type,wait_event,count
+1796881265.105,idle,Client,ClientRead,10
+1796881270.106,active,,,1
+1796881270.106,idle,Client,ClientRead,8
+1796881270.106,idle in transaction,Client,ClientRead,1
+1796881275.106,idle,Client,ClientRead,7
+1796881275.106,idle in transaction,,,1
+1796881275.106,idle in transaction,Client,ClientRead,2
+1796881280.107,active,Client,ClientRead,1
+1796881280.107,active,IO,WALSync,1
+1796881280.107,idle,Client,ClientRead,7
+1796881280.107,idle in transaction,Client,ClientRead,1
+1796881285.107,idle,Client,ClientRead,7
+1796881285.107,idle in transaction,,,2
+1796881285.107,idle in transaction,IO,WALSync,1
+1796881290.111,idle,Client,ClientRead,10
+1796881295.114,idle,Client,ClientRead,9
+1796881295.114,idle in transaction,Client,ClientRead,1

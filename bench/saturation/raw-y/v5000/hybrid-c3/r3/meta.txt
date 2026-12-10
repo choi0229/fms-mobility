@@ -1,0 +1,16 @@
+data=v5000 chunks=161894 mode=hybrid place=c3 run=r3 label=hybrid-c3 replay_concurrency=8 stats=Y
+mode_args=--v3.ordering.mode=hybrid --v3.ordering.allowed-lateness=20s --v3.ordering.gap-timeout=3s
+reset_done=1796880812.055
+stats_set=1796880812.787
+lag_before=0
+replay_start=1796880817.644
+replay_end=1796880833.290
+offsets_before=8567688
+offsets_after=8729582
+offsets_added=161894
+replay_line=[replay] target=v3, chaos=ChaosOptions[seed=1, baseJitterMillis=200, delayedRatio=0.1, minExtraDelayMillis=5000, maxExtraDelayMillis=30000, dropRatio=0.0], concurrency=8, speed=Infinity, reordered=11469/161894, sent=161894, failed=0, elapsed=12886ms
+stats_restored=1796880834.916
+app_start_a=1796880837.179
+app_up_a=1796880840.313
+verify_start=1796880840.340
+verify_end=1796880952.530

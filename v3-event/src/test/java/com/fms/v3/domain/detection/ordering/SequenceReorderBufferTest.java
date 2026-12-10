@@ -19,6 +19,9 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -208,6 +211,114 @@ class SequenceReorderBufferTest {
     @Test
     void hybrid_보정이_꺼지면_정지_뒤_첫_onIdle에서_포기한다() throws InterruptedException {
         보정이_꺼지면_정지_뒤_첫_onIdle에서_포기한다(true);
+    }
+
+    // l. hybrid: 같은 파티션에서 워터마크가 전진하는 동안(워터마크 포기 조건엔 못 미침)은 gap-timeout을 세지 않는다
+    @Test
+    void hybrid_워터마크가_전진하는_동안은_gap_timeout으로_포기하지_않는다() throws InterruptedException {
+        SequenceReorderBuffer buffer = buffer(true, Duration.ofMillis(200));
+        long waitStart = waitOnSeq2(buffer);
+
+        long lastAdvance = advanceWatermarkEvery100ms(buffer, 6);
+        assertThat(lastAdvance - waitStart).isGreaterThanOrEqualTo(500);
+        assertThat(handler.handled).doesNotContain("car-1#2");
+        assertThat(buffer.buffered()).isEqualTo(1);
+    }
+
+    // m. hybrid: 워터마크 전진이 멈추면 마지막 전진 뒤 gap-timeout이 지나 timeout으로 포기한다
+    @Test
+    void hybrid_워터마크_전진이_멈추면_마지막_전진_뒤_gap_timeout에_포기한다() throws InterruptedException {
+        SequenceReorderBuffer buffer = buffer(true, Duration.ofMillis(200));
+        waitOnSeq2(buffer);
+        long lastAdvance = advanceWatermarkEvery100ms(buffer, 6);
+        assertThat(handler.handled).doesNotContain("car-1#2");
+
+        long skippedAfter = -1;
+        for (int i = 0; i < 6 && skippedAfter < 0; i++) {
+            Thread.sleep(100);
+            buffer.onIdle(assigned());
+            if (handler.handled.contains("car-1#2")) {
+                skippedAfter = System.currentTimeMillis();
+            }
+        }
+        assertThat(skippedAfter).as("onIdle 6번 안에 #2를 포기").isPositive();
+        assertThat(skippedAfter - lastAdvance).isGreaterThanOrEqualTo(200);
+        assertThat(buffer.buffered()).isZero();
+    }
+
+    // n. sequence: l과 같은 상황에서도 기다리기 시작한 때부터 gap-timeout을 센다 (이전 동작)
+    @Test
+    void sequence_다른_차량_묶음이_계속_와도_gap_timeout에_포기한다() throws InterruptedException {
+        SequenceReorderBuffer buffer = buffer(false, Duration.ofMillis(200));
+        long waitStart = waitOnSeq2(buffer);
+
+        long skippedAfter = -1;
+        for (int i = 0; i < 6 && skippedAfter < 0; i++) {
+            Thread.sleep(100);
+            buffer.onChunk(chunk("car-2", i), meta(T0.plusSeconds(2 + i)));
+            if (handler.handled.contains("car-1#2")) {
+                skippedAfter = System.currentTimeMillis();
+            }
+        }
+        assertThat(skippedAfter).as("6번 안에 #2를 포기").isPositive();
+        assertThat(skippedAfter - waitStart).isGreaterThanOrEqualTo(200).isLessThan(500);
+    }
+
+    // o. 컨슈머 역할 스레드가 새 차량을 계속 추가하는 동안 다른 스레드가 buffered()를 불러도 예외가 없다
+    @Test
+    void 새_차량이_추가되는_동안_다른_스레드의_buffered는_예외가_없다() throws InterruptedException {
+        SequenceReorderBuffer buffer = buffer(true, Duration.ofHours(1));
+        AtomicBoolean done = new AtomicBoolean();
+        List<Throwable> errors = new CopyOnWriteArrayList<>();
+        AtomicInteger reads = new AtomicInteger();
+        AtomicInteger added = new AtomicInteger();
+
+        Thread consumer = new Thread(() -> {
+            try {
+                long end = System.currentTimeMillis() + 1_500;
+                for (int i = 0; System.currentTimeMillis() < end; i++) {
+                    // #0 없이 #1만: 차량마다 대기열에 남는다
+                    buffer.onChunk(chunk("car-" + i, 1), meta(T0.plusMillis(i)));
+                    added.incrementAndGet();
+                }
+            } catch (Throwable t) {
+                errors.add(t);
+            } finally {
+                done.set(true);
+            }
+        });
+        Thread reader = new Thread(() -> {
+            while (!done.get()) {
+                try {
+                    buffer.buffered();
+                    reads.incrementAndGet();
+                } catch (Throwable t) {
+                    errors.add(t);
+                }
+            }
+        });
+        consumer.start();
+        reader.start();
+        consumer.join(5_000);
+        reader.join(5_000);
+
+        assertThat(errors).isEmpty();
+        assertThat(added.get()).isGreaterThan(1_000);
+        assertThat(reads.get()).isGreaterThan(100);
+        assertThat(buffer.buffered()).isEqualTo(added.get());
+    }
+
+    // 같은 파티션에 car-2 묶음을 100ms마다 n개 넣는다. last가 1초씩 늘어 워터마크는 전진하지만 #2(last = T0 + 1초)에는 못 미친다.
+    // 반환값: 마지막 묶음을 넣은 직후 시각
+    private long advanceWatermarkEvery100ms(SequenceReorderBuffer buffer, int n) throws InterruptedException {
+        long after = 0;
+        for (int i = 0; i < n; i++) {
+            Thread.sleep(100);
+            buffer.onChunk(chunk("car-2", i), meta(T0.plusSeconds(2 + i)));
+            after = System.currentTimeMillis();
+            assertThat(handler.handled).as("%d번째 묶음 뒤", i).doesNotContain("car-1#2");
+        }
+        return after;
     }
 
     // 정지 보정이 끼어들지 않게 stall-threshold를 1시간으로 둔다 (보정 전과 같은 동작)
