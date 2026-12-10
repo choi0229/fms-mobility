@@ -24,7 +24,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * 빈 번호를 gap-timeout(벽시계) 동안 기다려도 오지 않으면 건너뛴다. 건너뛴 번호가 나중에 오면 LATE로 기록된다.
  * 기다리는 묶음은 OffsetTracker에서 미완료라 커밋 위치를 붙잡는다 (watermark와 같다).
  * skipByWatermark(mode=hybrid)면 빈 번호를 포기하는 조건이 하나 더 있다: 파티션에서 본 가장 늦은 발생 시각 − allowed-lateness가
- * 기다리는 첫 묶음의 last를 넘으면 포기한다 (watermark 방식이었다면 이미 처리했을 묶음은 더 붙잡지 않는다).
+ * 기다리는 첫 묶음의 last를 넘으면 포기한다 (watermark 방식이었다면 이미 처리했을 묶음은 더 붙잡지 않는다)
+ * gap-timeout은 컨슈머가 Kafka를 읽을 수 있던 시간만 센다. 파티션을 stall-threshold보다 오래 다루지 않았으면
+ * (DB 정지, 에러 핸들러 백오프 등) 그 시간만큼 기다림의 시작을 뒤로 민다. 정상이면 레코드나 파티션 유휴 이벤트가 idle-timeout마다 온다..
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -39,12 +41,15 @@ public class SequenceReorderBuffer implements OrderingStrategy{
     private final Map<Integer, Map<String, VehicleQueue>> queuesByPartition = new ConcurrentHashMap<>();
     // 파티션에서 본 가장 늦은 발생 시각 (skipByWatermark일 때만 쓴다)
     private final Map<Integer, Instant> maxLastByPartition = new ConcurrentHashMap<>();
+    // 파티션을 마지막으로 다룬 시각 (벽시계). 정지 감지용
+    private final Map<Integer, Long> lastTickByPartition = new ConcurrentHashMap<>();
 
     @Override
     public void onChunk(TelemetryChunk chunk, ChunkMeta meta) {
         long now = System.currentTimeMillis();
         maxLastByPartition.merge(meta.partition(), meta.lastRecordedAt(), (a, b) -> a.isAfter(b) ? a : b);
         Map<String, VehicleQueue> queues = queuesByPartition.computeIfAbsent(meta.partition(), p -> new HashMap<>());
+        compensateStall(meta.partition(), queues, now);
         VehicleQueue queue = queues.computeIfAbsent(chunk.vehicleId(),
                 id -> new VehicleQueue(id, sequenceReader.nextSeq(id)));
 
@@ -63,6 +68,7 @@ public class SequenceReorderBuffer implements OrderingStrategy{
         long now = System.currentTimeMillis();
         for (TopicPartition tp : assigned) {
             Map<String, VehicleQueue> queues = queuesByPartition.get(tp.partition());
+            compensateStall(tp.partition(), queues, now);
             if (queues != null) {
                 expireGaps(tp.partition(), queues, now);
             }
@@ -72,6 +78,7 @@ public class SequenceReorderBuffer implements OrderingStrategy{
     @Override
     public void onPartitionsReset(Collection<TopicPartition> partitions) {
         for (TopicPartition tp : partitions) {
+            lastTickByPartition.remove(tp.partition());
             maxLastByPartition.remove(tp.partition());
             Map<String, VehicleQueue> removed = queuesByPartition.remove(tp.partition());
             if (removed != null) {
@@ -149,5 +156,28 @@ public class SequenceReorderBuffer implements OrderingStrategy{
             }
             offsetTracker.completed(pending.meta().partition(), pending.meta().offset());
         }
+    }
+
+    // 이 파티션을 마지막으로 다룬 뒤 stall-threshold보다 오래 지났으면 그동안 컨슈머가 멈춰 있었던 것이다.
+    // 그 시간은 빈 번호를 기다린 시간으로 세지 않는다 (멈춘 동안 도착한 묶음은 아직 읽지 못했을 뿐이다)
+    private void compensateStall(int partition, Map<String, VehicleQueue> queues, long now) {
+        Long last = lastTickByPartition.put(partition, now);
+        if (last == null) {
+            return;
+        }
+        long stalled = now - last;
+        if (stalled < properties.stallThreshold().toMillis()) {
+            return;
+        }
+        int shifted = 0;
+
+        if (queues != null) {
+            for (VehicleQueue queue : queues.values()) {
+                if(queue.shiftGap(stalled)) {
+                    shifted++;
+                }
+            }
+        }
+        log.info("[reorder] stall partition={} {}ms, gap timers shifted vehicles={}", partition, stalled, shifted);
     }
 }
