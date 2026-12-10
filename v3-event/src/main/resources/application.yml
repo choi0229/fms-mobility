@@ -58,6 +58,7 @@ v3:
     allowed-lateness: 3s     # v2와 같은 값
     idle-timeout: 1500ms
     gap-timeout: 3s          # sequence: 앞 번호를 이만큼 기다린 뒤 건너뛴다 (chaos 최대 지연 30초 = x10에서 3초)
+    stall-threshold: 2500ms  # 파티션을 이만큼 다루지 않았으면 컨슈머 정지로 보고 gap-timeout에서 뺀다 (idle-timeout 1.5s + poll-timeout 0.5s보다 크게)
     partition-idle: true     # 유휴를 파티션 단위로 판정 (false = 스레드 단위, 이전 동작)
     max-buffer: 10000
   offset:

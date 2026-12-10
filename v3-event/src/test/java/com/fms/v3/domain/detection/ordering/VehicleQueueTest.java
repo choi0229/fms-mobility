@@ -59,6 +59,30 @@ class VehicleQueueTest {
         assertThat(queue.gapExpired(1_900, 1_000)).isTrue();
     }
 
+    @Test
+    void 기다리는_중이면_shiftGap이_기다림_시작을_밀어_gapExpired가_늦어진다() {
+        VehicleQueue queue = new VehicleQueue("car-1", 0);
+        queue.add(pending(2));
+        queue.pollReady(1_000);                          // #0을 1,000ms부터 기다림
+
+        assertThat(queue.shiftGap(500)).isTrue();        // 1,500ms부터로 밀림
+        assertThat(queue.gapExpired(2_000, 1_000)).isFalse();   // 밀기 전이면 만료였다
+        assertThat(queue.gapExpired(2_499, 1_000)).isFalse();
+        assertThat(queue.gapExpired(2_500, 1_000)).isTrue();
+    }
+
+    @Test
+    void 기다리는_중이_아니면_shiftGap은_false이고_아무것도_바꾸지_않는다() {
+        VehicleQueue empty = new VehicleQueue("car-1", 0);
+        assertThat(empty.shiftGap(500)).isFalse();
+
+        VehicleQueue drained = new VehicleQueue("car-1", 0);
+        drained.add(pending(0));
+        drained.pollReady(1_000);                        // 다 꺼내 빈 번호가 없다
+        assertThat(drained.shiftGap(500)).isFalse();
+        assertThat(drained.gapExpired(1_000_000, 1)).isFalse();
+    }
+
     private static Pending pending(long seq) {
         TelemetryChunk chunk = new TelemetryChunk("car-1", seq, Protocol.PROTOCOL_B, List.of(), List.of(), Instant.EPOCH);
         return new Pending(chunk, new ChunkMeta(0, seq, Instant.EPOCH, Instant.EPOCH, Instant.EPOCH));

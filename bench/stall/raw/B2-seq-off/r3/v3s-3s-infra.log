@@ -1,0 +1,3 @@
+2026-12-10T09:49:33.669+09:00  WARN 61123 --- [v3-event] [ntainer#0-0-C-1] c.f.v.d.detection.service.ChunkHandler   : [infra] car-069#6 partition=0 offset=103234 DataAccessResourceFailureException → retry partition
+2026-12-10T09:49:33.675+09:00  WARN 61123 --- [v3-event] [ntainer#0-1-C-1] c.f.v.d.detection.service.ChunkHandler   : [infra] car-081#7 partition=2 offset=93635 JpaSystemException → retry partition
+2026-12-10T09:49:33.742+09:00  WARN 61123 --- [v3-event] [ntainer#0-2-C-1] c.f.v.d.detection.service.ChunkHandler   : [infra] car-051#2 partition=5 offset=103396 JpaSystemException → retry partition

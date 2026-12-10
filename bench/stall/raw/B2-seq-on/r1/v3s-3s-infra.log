@@ -1,0 +1,3 @@
+2026-12-10T09:30:14.739+09:00  WARN 58494 --- [v3-event] [ntainer#0-1-C-1] c.f.v.d.detection.service.ChunkHandler   : [infra] car-081#7 partition=2 offset=87512 DataAccessResourceFailureException → retry partition
+2026-12-10T09:30:14.739+09:00  WARN 58494 --- [v3-event] [ntainer#0-0-C-1] c.f.v.d.detection.service.ChunkHandler   : [infra] car-092#5 partition=1 offset=89558 JpaSystemException → retry partition
+2026-12-10T09:30:14.806+09:00  WARN 58494 --- [v3-event] [ntainer#0-2-C-1] c.f.v.d.detection.service.ChunkHandler   : [infra] car-051#2 partition=5 offset=96640 JpaSystemException → retry partition

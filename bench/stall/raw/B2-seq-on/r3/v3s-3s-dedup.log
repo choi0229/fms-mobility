@@ -1,0 +1,2 @@
+2026-12-10T09:51:28.871+09:00  INFO 61372 --- [v3-event] [ntainer#0-1-C-1] c.f.v.d.detection.service.ChunkHandler   : [dedup] skip car-040#5 partition=2 offset=94201
+2026-12-10T09:51:28.896+09:00  INFO 61372 --- [v3-event] [ntainer#0-0-C-1] c.f.v.d.detection.service.ChunkHandler   : [dedup] skip car-091#3 partition=1 offset=96345

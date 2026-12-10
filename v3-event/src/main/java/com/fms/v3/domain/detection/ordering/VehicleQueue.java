@@ -80,4 +80,13 @@ public class VehicleQueue {
     Instant firstWaitingLastRecordedAt() {
         return waiting.firstEntry().getValue().meta().lastRecordedAt();
     }
+
+    // 컨슈머가 멈춰 있던 시간만큼 빈 번호 기다림의 시작을 뒤로 민다. 기다리는 중이 아니면 아무것도 하지 않는다
+    boolean shiftGap(long ms) {
+        if (gapSinceMs == NOT_WAITING) {
+            return false;
+        }
+        gapSinceMs += ms;
+        return true;
+    }
 }
