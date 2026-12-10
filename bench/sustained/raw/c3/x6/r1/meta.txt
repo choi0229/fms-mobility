@@ -1,0 +1,20 @@
+data=v5000 chunks=161894 mode=hybrid place=c3 concurrency=3 speed=6 run=r1 label=hybrid-c3
+mode_args=--v3.ordering.mode=hybrid --v3.ordering.allowed-lateness=20s --v3.ordering.gap-timeout=3s
+lag_before=0
+stats_set=1796886195.562
+chunk_log_relfilenode_before=32801
+app_start_a=1796886198.002
+app_up_a=1796886200.663
+experiment_start=1796886200.678
+experiment_end=1796886345.513
+reset_seen=1796886204.274
+stats_restored=1796886214.462
+stats_restored_n_live=10608
+stats_restored_by=threshold
+stats_restored_done=1796886215.966
+replay_first_produced=1796886203.740000
+replay_last_produced=1796886343.796000
+first_processed=1796886204.031254
+last_processed=1796886343.801023
+chunk_log_rows=161894
+lag_after=0

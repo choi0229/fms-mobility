@@ -1,0 +1,2 @@
+2026-12-10T16:10:22.121+09:00  INFO 9069 --- [v3-event] [ntainer#0-2-C-1] c.f.v.d.d.o.SequenceReorderBuffer        : [reorder] stall partition=5 2524ms, gap timers shifted vehicles=0
+2026-12-10T16:10:22.269+09:00  INFO 9069 --- [v3-event] [ntainer#0-1-C-1] c.f.v.d.d.o.SequenceReorderBuffer        : [reorder] stall partition=2 2584ms, gap timers shifted vehicles=0

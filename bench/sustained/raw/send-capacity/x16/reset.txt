@@ -1,0 +1,8 @@
+
+GROUP                          TOPIC                          PARTITION  NEW-OFFSET     
+v3-event                       telemetry                      1          1593893        
+v3-event                       telemetry                      3          1617146        
+v3-event                       telemetry                      4          1545732        
+v3-event                       telemetry                      5          1582553        
+v3-event                       telemetry                      0          1667198        
+v3-event                       telemetry                      2          1630171        
