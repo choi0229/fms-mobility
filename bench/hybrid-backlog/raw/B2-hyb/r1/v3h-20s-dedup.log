@@ -1,0 +1,2 @@
+2026-12-10T11:48:16.553+09:00  INFO 69881 --- [v3-event] [ntainer#0-1-C-1] c.f.v.d.detection.service.ChunkHandler   : [dedup] skip car-081#5 partition=2 offset=212456
+2026-12-10T11:48:16.572+09:00  INFO 69881 --- [v3-event] [ntainer#0-2-C-1] c.f.v.d.detection.service.ChunkHandler   : [dedup] skip car-052#7 partition=4 offset=196502
