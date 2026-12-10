@@ -1,0 +1,24 @@
+app-a [dedup] 4966
+app-a [infra] 0
+app-a [retry] 0
+app-a [dlq] 0
+app-a [conflict] 0
+app-a [reorder] gap timeout 0
+app-a [reorder] gap watermark 195
+app-a [reorder] stall 1
+app-a [reorder] drop queues 0
+app-a [rebalance] revoked 6
+app-a [rebalance] lost 0
+app-a [commit] rejected 0
+app-b [dedup] 0
+app-b [infra] 0
+app-b [retry] 0
+app-b [dlq] 0
+app-b [conflict] 0
+app-b [reorder] gap timeout 0
+app-b [reorder] gap watermark 5
+app-b [reorder] stall 0
+app-b [reorder] drop queues 0
+app-b [rebalance] revoked 0
+app-b [rebalance] lost 0
+app-b [commit] rejected 0

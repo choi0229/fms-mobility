@@ -1,0 +1,17 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.5.7)
+
+2026-12-10T16:52:43.907+09:00  INFO 17314 --- [simulator] [           main] com.fms.simulator.SimulatorApplication   : Starting SimulatorApplication v0.0.1-SNAPSHOT using Java 21.0.12.1 with PID 17314 (/Users/user/Documents/GitHub/fms-mobility/simulator/build/libs/simulator-0.0.1-SNAPSHOT.jar started by user in /Users/user/Documents/GitHub/fms-mobility/simulator)
+2026-12-10T16:52:43.909+09:00  INFO 17314 --- [simulator] [           main] com.fms.simulator.SimulatorApplication   : No active profile set, falling back to 1 default profile: "default"
+2026-12-10T16:52:44.224+09:00  INFO 17314 --- [simulator] [           main] com.fms.simulator.SimulatorApplication   : Started SimulatorApplication in 0.468 seconds (process running for 0.656)
+2026-12-10T16:54:01.664+09:00  INFO 17314 --- [simulator] [           main] com.fms.simulator.SimulatorRunner        : [v3] processed 161894/161894 in 74719ms after replay
+2026-12-10T16:54:02.057+09:00  INFO 17314 --- [simulator] [           main] com.fms.simulator.SimulatorRunner        : [v3] stats: {"data":{"processed":161894,"duplicatesSkipped":0,"late":200,"failed":0,"held":0,"heldVehicles":0,"buffered":0,"latencyP50Ms":53375.505999999994,"latencyP99Ms":80586.81184000001,"instances":[{"instanceId":"v3-a","chunks":80187,"vehicles":2474,"partitions":"1,2,5"},{"instanceId":"v3-b","chunks":81707,"vehicles":2526,"partitions":"0,3,4"}]}}
+2026-12-10T16:54:02.345+09:00  INFO 17314 --- [simulator] [           main] com.fms.simulator.SimulatorRunner        : | 조건 | 역순 도착 | 전송 실패 | 누락률 | 중복률 | 순서 오류율 | 오탐 | Precision | Recall | 트립 완전 일치율 |
+2026-12-10T16:54:02.347+09:00  INFO 17314 --- [simulator] [           main] com.fms.simulator.SimulatorRunner        : | S0 | - | 0 | 0.0% | 0.0% | 0.0% | 7 | 100.0% | 100.0% | 99.9% |

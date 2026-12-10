@@ -1,0 +1,26 @@
+data=v5000 chunks=161894 scenario=KILL run=r2 label=KILL first=a,b event_at=50000 stats=Y
+mode_args=--v3.ordering.mode=hybrid --v3.ordering.allowed-lateness=20s --v3.ordering.gap-timeout=3s
+reset_done=1796890100.331
+stats_set=1796890101.098
+lag_before=0
+replay_start=1796890106.212
+replay_end=1796890120.560
+offsets_before=13198361
+offsets_after=13360255
+offsets_added=161894
+replay_line=[replay] target=v3, chaos=ChaosOptions[seed=1, baseJitterMillis=200, delayedRatio=0.1, minExtraDelayMillis=5000, maxExtraDelayMillis=30000, dropRatio=0.0], concurrency=8, speed=Infinity, reordered=11469/161894, sent=161894, failed=0, elapsed=11166ms
+app_start_a=1796890123.851
+app_start_b=1796890123.874
+app_up_a=1796890127.390
+app_up_b=1796890127.522
+verify_start=1796890127.560
+verify_end=1796890237.971
+stats_restored=1796890141.233
+stats_restored_n_live=10006
+stats_restored_by=threshold
+stats_restored_done=1796890143.644
+event=1796890160.384
+event_n_live=50464
+event_signal=KILL pid=23020
+event_b_exited=1796890160.512
+lag_after=0
