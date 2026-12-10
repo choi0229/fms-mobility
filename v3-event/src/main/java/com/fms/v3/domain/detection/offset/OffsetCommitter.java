@@ -7,6 +7,7 @@ import org.apache.kafka.clients.consumer.CommitFailedException;
 import org.apache.kafka.clients.consumer.Consumer;
 import org.apache.kafka.clients.consumer.OffsetAndMetadata;
 import org.apache.kafka.common.TopicPartition;
+import org.apache.kafka.common.errors.RebalanceInProgressException;
 import org.springframework.stereotype.Component;
 
 import java.util.Collection;
@@ -43,6 +44,10 @@ public class OffsetCommitter {
             consumer.commitSync(offsets);
             tracker.markCommitted(offsets, now);
             log.debug("[commit] {}", offsets);
+        } catch (RebalanceInProgressException e) {
+            // cooperative: 리밸런스 중에도 남는 파티션은 계속 처리하는데, 그동안 커밋은 거절된다.
+            // 커밋 위치는 tracker에 그대로 남아 있으므로 리밸런스가 끝난 뒤 다음 커밋이 같은 위치를 커밋한다
+            log.info("[commit] deferred, rebalance in progress: {}", offsets.keySet());
         } catch (CommitFailedException e) {
             // 그룹에서 쫓겨난 상태(좀비). 파티션은 곧 유실 처리되고 새 주인이 커밋 위치부터 다시 읽는다.
             log.warn("[commit] rejected, consumer is no longer in the group: {}", offsets.keySet());
