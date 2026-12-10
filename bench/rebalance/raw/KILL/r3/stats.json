@@ -1,0 +1,1 @@
+{"data":{"processed":161894,"duplicatesSkipped":4641,"late":200,"failed":0,"held":0,"heldVehicles":0,"buffered":0,"latencyP50Ms":58059.94,"latencyP99Ms":114259.76973,"instances":[{"instanceId":"v3-a","chunks":134182,"vehicles":5000,"partitions":"0,1,2,3,4,5"},{"instanceId":"v3-b","chunks":27712,"vehicles":2475,"partitions":"1,2,4"}]}}
