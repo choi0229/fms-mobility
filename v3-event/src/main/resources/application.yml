@@ -33,6 +33,12 @@ spring:
       auto-offset-reset: earliest
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      properties:
+        # 옮겨지는 파티션만 반납한다 (eager range는 남는 인스턴스까지 전부 반납·버퍼 버림)
+        partition.assignment.strategy: org.apache.kafka.clients.consumer.CooperativeStickyAssignor
+        # 강제 종료된 인스턴스의 파티션을 넘기기까지 기다리는 시간 (기본 45s). heartbeat 3s × 3회
+        session.timeout.ms: 10000
+        heartbeat.interval.ms: 3000
     listener:
       concurrency: 3       # 인스턴스 하나의 컨슈머 스레드 수. 파티션 수보다 크면 남는 스레드는 논다
       idle-event-interval: 1s   # 1초 동안 레코드가 없으면 유휴 이벤트 → 마지막 위치 커밋
