@@ -37,6 +37,7 @@ import java.util.List;
  *                                             --chaos=reordered --chaos-seed=1 --concurrency=1 --speed=10'
  *   유실: 위 명령에 --drop-ratio=0.01 (묶음의 1%를 보내지 않음, 기본 0)
  *   채점만: --mode=verify --in=data/golden/seed42-v5000 --target=v3 --await-timeout=600 (미리 쌓아 둔 묶음을 앱이 다 처리할 때까지 기다림)
+ *   --await-poll=5000 (stats 확인 간격 ms, 기본 200)
  */
 @Component
 public class SimulatorRunner implements ApplicationRunner {
@@ -45,6 +46,7 @@ public class SimulatorRunner implements ApplicationRunner {
     private static final String KAFKA_PREFIX = "kafka:";
     private static final long AWAIT_POLL_MILLIS = 200;
     private static final long DEFAULT_AWAIT_TIMEOUT_SECONDS = 120;
+    private static final long DEFAULT_AWAIT_POLL_MILLIS = 200;
 
     private final Environment environment;
     private final RestClient restClient;
@@ -132,7 +134,7 @@ public class SimulatorRunner implements ApplicationRunner {
         ReplayReport report = new Replayer(emitterFor(target), Sleeper.REAL)
                 .replay(plan, speed, concurrency);
         if (environment.getProperty("simulator.await." + target, Boolean.class, false)) {
-            awaitProcessed(target, admin, report.sent(), awaitTimeoutMillis(args));
+            awaitProcessed(target, admin, report.sent(), awaitTimeoutMillis(args), awaitPollMillis(args));
             String stats = restClient.get().uri(admin + "/stats").retrieve().body(String.class);
             log.info("[{}] stats: {}", target, stats);
         }
@@ -169,7 +171,7 @@ public class SimulatorRunner implements ApplicationRunner {
     }
 
     // 비동기 처리: stats의 processed가 보낸 수에 도달할 때까지 기다린다
-    private void awaitProcessed(String target, String admin, int expected, long timeoutMillis) throws InterruptedException {
+    private void awaitProcessed(String target, String admin, int expected, long timeoutMillis, long pollMillis) throws InterruptedException {
         long start = System.currentTimeMillis();
         long processed = -1;
         while(System.currentTimeMillis() - start < timeoutMillis) {
@@ -180,7 +182,7 @@ public class SimulatorRunner implements ApplicationRunner {
                         System.currentTimeMillis() - start);
                 return;
             }
-            Thread.sleep(AWAIT_POLL_MILLIS);
+            Thread.sleep(pollMillis);
         }
         log.warn("[{}] await timeout: processed {}/{}", target, processed, expected);
     }
@@ -205,7 +207,7 @@ public class SimulatorRunner implements ApplicationRunner {
         String admin = environment.getRequiredProperty("simulator.admin." + target);
         int expected = Integer.parseInt(option(args, "expected", String.valueOf(dataset.chunks().size())));
 
-        awaitProcessed(target, admin, expected, awaitTimeoutMillis(args));
+        awaitProcessed(target, admin, expected, awaitTimeoutMillis(args), awaitPollMillis(args));
         String stats = restClient.get().uri(admin + "/stats").retrieve().body(String.class);
         log.info("[{}] stats: {}", target, stats);
         printResult(dataset, admin, option(args, "label", "verify"), "-", 0);
@@ -223,5 +225,9 @@ public class SimulatorRunner implements ApplicationRunner {
                 percent(result.missingRate()), percent(result.duplicateRate()), percent(result.outOfOrderRate()),
                 result.unexpected(), percent(result.precision()), percent(result.recall()),
                 percent(result.tripExactMatchRate()));
+    }
+
+    private long awaitPollMillis(ApplicationArguments args) {
+        return Long.parseLong(option(args, "await-poll", String.valueOf(DEFAULT_AWAIT_POLL_MILLIS)));
     }
 }
