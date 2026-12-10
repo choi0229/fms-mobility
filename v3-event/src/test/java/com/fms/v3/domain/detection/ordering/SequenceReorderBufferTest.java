@@ -180,10 +180,108 @@ class SequenceReorderBufferTest {
         assertThat(handler.attempts).containsExactly("car-1#0", "car-1#1", "car-1#1", "car-1#2");
     }
 
+    @Test
+    void sequence_정지한_시간은_gap_timeout에서_뺀다() throws InterruptedException {
+        정지한_시간은_gap_timeout에서_뺀다(false);
+    }
+
+    @Test
+    void sequence_조용한_파티션은_보정_없이_gap_timeout에_포기한다() throws InterruptedException {
+        조용한_파티션은_보정_없이_gap_timeout에_포기한다(false);
+    }
+
+    @Test
+    void sequence_보정이_꺼지면_정지_뒤_첫_onIdle에서_포기한다() throws InterruptedException {
+        보정이_꺼지면_정지_뒤_첫_onIdle에서_포기한다(false);
+    }
+
+    @Test
+    void hybrid_정지한_시간은_gap_timeout에서_뺀다() throws InterruptedException {
+        정지한_시간은_gap_timeout에서_뺀다(true);
+    }
+
+    @Test
+    void hybrid_조용한_파티션은_보정_없이_gap_timeout에_포기한다() throws InterruptedException {
+        조용한_파티션은_보정_없이_gap_timeout에_포기한다(true);
+    }
+
+    @Test
+    void hybrid_보정이_꺼지면_정지_뒤_첫_onIdle에서_포기한다() throws InterruptedException {
+        보정이_꺼지면_정지_뒤_첫_onIdle에서_포기한다(true);
+    }
+
+    // 정지 보정이 끼어들지 않게 stall-threshold를 1시간으로 둔다 (보정 전과 같은 동작)
     private SequenceReorderBuffer buffer(boolean skipByWatermark, Duration gapTimeout) {
+        return buffer(skipByWatermark, gapTimeout, Duration.ofHours(1));
+    }
+
+    private SequenceReorderBuffer buffer(boolean skipByWatermark, Duration gapTimeout, Duration stallThreshold) {
         OrderingProperties properties = new OrderingProperties(
-                skipByWatermark ? "hybrid" : "sequence", LATENESS, Duration.ofMillis(1500), true, gapTimeout, 10_000);
+                skipByWatermark ? "hybrid" : "sequence", LATENESS, Duration.ofMillis(1500), true, gapTimeout, 10_000, stallThreshold);
         return new SequenceReorderBuffer(handler, offsetTracker, sequenceReader, properties, skipByWatermark);
+    }
+
+    // #0 처리, #1 없이 #2 대기. #2의 last는 #0보다 1초 늦을 뿐이라 hybrid에서도 워터마크로 포기되지 않는다.
+    // 반환값: #2를 넣기 직전 시각 (기다림 시작은 이 시각 이후)
+    private long waitOnSeq2(SequenceReorderBuffer buffer) {
+        buffer.onChunk(chunk("car-1", 0), meta(T0));
+        long before = System.currentTimeMillis();
+        buffer.onChunk(chunk("car-1", 2), meta(T0.plusSeconds(1)));
+        assertThat(handler.handled).containsExactly("car-1#0");
+        assertThat(buffer.buffered()).isEqualTo(1);
+        return before;
+    }
+
+    // 100ms마다 onIdle을 부르다 #2가 처리된 onIdle의 호출 직전 시각을 돌려준다. maxCalls번 안에 안 되면 실패
+    private long onIdleEvery100msUntilSkipped(SequenceReorderBuffer buffer, int maxCalls) throws InterruptedException {
+        for (int i = 0; i < maxCalls; i++) {
+            Thread.sleep(100);
+            long called = System.currentTimeMillis();
+            buffer.onIdle(assigned());
+            if (handler.handled.contains("car-1#2")) {
+                return called;
+            }
+        }
+        throw new AssertionError("onIdle " + maxCalls + "번 안에 #2를 포기하지 않았다");
+    }
+
+    // i. 정지: 호출이 끊긴 500ms(≥ stall-threshold 300ms)는 기다림으로 세지 않는다. 정지 뒤 onIdle부터 다시 200ms를 센다
+    private void 정지한_시간은_gap_timeout에서_뺀다(boolean skipByWatermark) throws InterruptedException {
+        SequenceReorderBuffer buffer = buffer(skipByWatermark, Duration.ofMillis(200), Duration.ofMillis(300));
+        long waitStart = waitOnSeq2(buffer);
+
+        Thread.sleep(500);
+        long resumed = System.currentTimeMillis();
+        buffer.onIdle(assigned());
+        assertThat(handler.handled).containsExactly("car-1#0");
+        assertThat(buffer.buffered()).isEqualTo(1);
+
+        long skipped = onIdleEvery100msUntilSkipped(buffer, 6);
+        assertThat(skipped - resumed).isGreaterThanOrEqualTo(200);
+        assertThat(skipped - waitStart).isGreaterThanOrEqualTo(700);
+        assertThat(handler.handled).containsExactly("car-1#0", "car-1#2");
+        assertThat(buffer.buffered()).isZero();
+    }
+
+    // j. 조용한 파티션: onIdle이 100ms(< stall-threshold)마다 오면 보정 없이 200ms가 지나면 포기한다
+    private void 조용한_파티션은_보정_없이_gap_timeout에_포기한다(boolean skipByWatermark) throws InterruptedException {
+        SequenceReorderBuffer buffer = buffer(skipByWatermark, Duration.ofMillis(200), Duration.ofMillis(300));
+        long waitStart = waitOnSeq2(buffer);
+
+        long skipped = onIdleEvery100msUntilSkipped(buffer, 6);
+        assertThat(skipped - waitStart).isGreaterThanOrEqualTo(200).isLessThan(500);
+        assertThat(handler.handled).containsExactly("car-1#0", "car-1#2");
+    }
+
+    // k. stall-threshold 1시간(보정 꺼짐): 500ms 정지 뒤 첫 onIdle에서 바로 포기한다 (보정 전 동작)
+    private void 보정이_꺼지면_정지_뒤_첫_onIdle에서_포기한다(boolean skipByWatermark) throws InterruptedException {
+        SequenceReorderBuffer buffer = buffer(skipByWatermark, Duration.ofMillis(200), Duration.ofHours(1));
+        waitOnSeq2(buffer);
+
+        Thread.sleep(500);
+        buffer.onIdle(assigned());
+        assertThat(handler.handled).containsExactly("car-1#0", "car-1#2");
+        assertThat(buffer.buffered()).isZero();
     }
 
     private static TelemetryChunk chunk(String vehicleId, long seq) {
