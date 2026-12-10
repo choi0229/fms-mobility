@@ -49,10 +49,11 @@ public class SequenceReorderBuffer implements OrderingStrategy{
     @Override
     public void onChunk(TelemetryChunk chunk, ChunkMeta meta) {
         long now = System.currentTimeMillis();
-        advanceWatermark(meta.partition(), meta.lastRecordedAt(), now);
         // 안쪽 맵도 ConcurrentHashMap: buffered()가 HTTP 스레드에서 순회한다
         Map<String, VehicleQueue> queues = queuesByPartition.computeIfAbsent(meta.partition(), p -> new ConcurrentHashMap<>());
+        // 보정을 먼저: 멈추기 전의 시각들만 민다. 이 묶음으로 전진한 워터마크 시각(now)은 밀지 않는다
         compensateStall(meta.partition(), queues, now);
+        advanceWatermark(meta.partition(), meta.lastRecordedAt(), now);
         VehicleQueue queue = queues.computeIfAbsent(chunk.vehicleId(),
                 id -> new VehicleQueue(id, sequenceReader.nextSeq(id)));
 
@@ -198,10 +199,11 @@ public class SequenceReorderBuffer implements OrderingStrategy{
     public void onRebalanceCompleted(Collection<TopicPartition> retained) {
         long now = System.currentTimeMillis();
         for (TopicPartition tp : retained) {
-            Long last = lastTickByPartition.put(tp.partition(), now);
+            Long last = lastTickByPartition.get(tp.partition());
             if (last == null) {
-                continue;
+                continue;   // 아직 다룬 적 없는 파티션: 밀 시각이 없다
             }
+            lastTickByPartition.put(tp.partition(), now);
             shiftTimers(tp.partition(), queuesByPartition.get(tp.partition()), now - last, "rebalance");
         }
     }
