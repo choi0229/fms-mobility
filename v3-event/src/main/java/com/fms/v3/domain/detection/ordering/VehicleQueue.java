@@ -63,6 +63,11 @@ public class VehicleQueue {
         return gapSinceMs != NOT_WAITING && nowMs - gapSinceMs >= timeoutMs;
     }
 
+    // notBefore보다 앞선 기다림은 세지 않는다 (hybrid: 워터마크가 마지막으로 전진한 시각)
+    boolean gapExpired(long nowMs, long timeoutMs, long notBefore) {
+        return gapSinceMs != NOT_WAITING && nowMs - Math.max(gapSinceMs, notBefore) >= timeoutMs;
+    }
+
     // 빈 번호를 포기하고 기다리던 첫 번호부터 이어 간다. 건너뛴 번호가 나중에 오면 LATE가 된다
     List<Pending> skipGap(long nowMs) {
         nextSeq = waiting.firstKey();

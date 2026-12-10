@@ -13,7 +13,6 @@ import org.apache.kafka.common.TopicPartition;
 
 import java.time.Instant;
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -27,6 +26,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * 기다리는 첫 묶음의 last를 넘으면 포기한다 (watermark 방식이었다면 이미 처리했을 묶음은 더 붙잡지 않는다)
  * gap-timeout은 컨슈머가 Kafka를 읽을 수 있던 시간만 센다. 파티션을 stall-threshold보다 오래 다루지 않았으면
  * (DB 정지, 에러 핸들러 백오프 등) 그 시간만큼 기다림의 시작을 뒤로 민다. 정상이면 레코드나 파티션 유휴 이벤트가 idle-timeout마다 온다..
+ * hybrid의 gap-timeout은 워터마크가 멈췄을 때(데이터 끝·조용한 파티션)의 예비 장치다. 워터마크가 마지막으로 전진한 뒤부터 센다.
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -43,12 +43,15 @@ public class SequenceReorderBuffer implements OrderingStrategy{
     private final Map<Integer, Instant> maxLastByPartition = new ConcurrentHashMap<>();
     // 파티션을 마지막으로 다룬 시각 (벽시계). 정지 감지용
     private final Map<Integer, Long> lastTickByPartition = new ConcurrentHashMap<>();
+    // 파티션의 maxLast가 마지막으로 늘어난 시각 (벽시계). hybrid에서 gap-timeout은 이때부터 센다
+    private final Map<Integer, Long> lastAdvanceMsByPartition = new ConcurrentHashMap<>();
 
     @Override
     public void onChunk(TelemetryChunk chunk, ChunkMeta meta) {
         long now = System.currentTimeMillis();
-        maxLastByPartition.merge(meta.partition(), meta.lastRecordedAt(), (a, b) -> a.isAfter(b) ? a : b);
-        Map<String, VehicleQueue> queues = queuesByPartition.computeIfAbsent(meta.partition(), p -> new HashMap<>());
+        advanceWatermark(meta.partition(), meta.lastRecordedAt(), now);
+        // 안쪽 맵도 ConcurrentHashMap: buffered()가 HTTP 스레드에서 순회한다
+        Map<String, VehicleQueue> queues = queuesByPartition.computeIfAbsent(meta.partition(), p -> new ConcurrentHashMap<>());
         compensateStall(meta.partition(), queues, now);
         VehicleQueue queue = queues.computeIfAbsent(chunk.vehicleId(),
                 id -> new VehicleQueue(id, sequenceReader.nextSeq(id)));
@@ -78,6 +81,7 @@ public class SequenceReorderBuffer implements OrderingStrategy{
     @Override
     public void onPartitionsReset(Collection<TopicPartition> partitions) {
         for (TopicPartition tp : partitions) {
+            lastAdvanceMsByPartition.remove(tp.partition());
             lastTickByPartition.remove(tp.partition());
             maxLastByPartition.remove(tp.partition());
             Map<String, VehicleQueue> removed = queuesByPartition.remove(tp.partition());
@@ -103,13 +107,14 @@ public class SequenceReorderBuffer implements OrderingStrategy{
     private void expireGaps(int partition, Map<String, VehicleQueue> queues, long now) {
         long timeoutMs = properties.gapTimeout().toMillis();
         Instant watermark = watermarkOf(partition);
+        long notBefore = timeoutNotBefore(partition);
         for (VehicleQueue queue : queues.values()) {
             // 건너뛴 뒤에도 빈 번호가 남을 수 있다(연속 유실). 조건이 안 맞을 때까지 되풀이한다.
             // timeout은 skipGap이 기다림을 새로 세므로 한 번만 걸리고, 이어서 건너뛰는 건 워터마크 조건뿐이다
             // 처리 실패로 되돌린 묶음(restore)은 빈 번호 없이 대기열 맨 앞에 있다. 재전달을 기다리지 않고 여기서 꺼낸다
             release(queue, queue.pollReady(now));
             String reason;
-            while ((reason = skipReason(queue, now, timeoutMs, watermark)) != null) {
+            while ((reason = skipReason(queue, now, timeoutMs, notBefore, watermark)) != null) {
                 log.info("[reorder] gap {} {} skip #{}~#{}",
                         reason, queue.vehicleId(), queue.nextSeq(), queue.firstWaitingSeq() - 1);
                 release(queue, queue.skipGap(now));
@@ -118,11 +123,11 @@ public class SequenceReorderBuffer implements OrderingStrategy{
     }
 
     // 빈 번호를 포기할 이유. 없으면 null
-    private String skipReason(VehicleQueue queue, long now, long timeoutMs, Instant watermark) {
+    private String skipReason(VehicleQueue queue, long now, long timeoutMs, long notBefore, Instant watermark) {
         if (queue.size() == 0) {
             return null;
         }
-        if (queue.gapExpired(now, timeoutMs)) {
+        if (queue.gapExpired(now, timeoutMs, notBefore)) {
             return "timeout";
         }
         if (watermark != null && !queue.firstWaitingLastRecordedAt().isAfter(watermark)) {
@@ -179,5 +184,23 @@ public class SequenceReorderBuffer implements OrderingStrategy{
             }
         }
         log.info("[reorder] stall partition={} {}ms, gap timers shifted vehicles={}", partition, stalled, shifted);
+    }
+
+    private void advanceWatermark(int partition, Instant last, long now) {
+        Instant prev = maxLastByPartition.get(partition);
+        if (prev == null || last.isAfter(prev)) {
+            maxLastByPartition.put(partition, last);
+            lastAdvanceMsByPartition.put(partition, now);
+        }
+    }
+
+    // hybrid: 워터마크가 전진하는 동안에는 워터마크가 포기를 정한다. gap-timeout은 워터마크가 멈춘 뒤에만 센다
+    //   (밀린 데이터를 비우는 중에는 벽시계 3초 안에 빈 번호의 묶음이 아직 읽히지 않은 구간에 있을 수 있다)
+    // sequence: 이벤트 시간이 없으므로 기다리기 시작한 때부터 센다
+    private long timeoutNotBefore(int partition) {
+        if (!skipByWatermark) {
+            return Long.MIN_VALUE;
+        }
+        return lastAdvanceMsByPartition.getOrDefault(partition, Long.MIN_VALUE);
     }
 }
