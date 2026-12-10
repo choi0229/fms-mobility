@@ -1,0 +1,8 @@
+
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                              HOST            CLIENT-ID
+v3-event        telemetry       5          835373          835373          0               consumer-v3-event-6-debf0d91-ddb0-4d08-afb5-7c30ddb894dc /192.168.65.1   consumer-v3-event-6
+v3-event        telemetry       3          830093          830093          0               consumer-v3-event-4-f26a54d8-1261-46cd-9cea-b34f05c99420 /192.168.65.1   consumer-v3-event-4
+v3-event        telemetry       0          876626          876626          0               consumer-v3-event-1-a82bc98a-0d6b-49d6-867b-387744083359 /192.168.65.1   consumer-v3-event-1
+v3-event        telemetry       2          853140          853140          0               consumer-v3-event-3-ad97b54f-8949-4be2-93ca-1b3b0099b4e5 /192.168.65.1   consumer-v3-event-3
+v3-event        telemetry       1          836309          836309          0               consumer-v3-event-2-122be2d3-81a8-4950-bb82-12cd101381d6 /192.168.65.1   consumer-v3-event-2
+v3-event        telemetry       4          806185          806185          0               consumer-v3-event-5-9d35c47e-825b-4e72-964b-c16339943d83 /192.168.65.1   consumer-v3-event-5

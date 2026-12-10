@@ -1,0 +1,17 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.5.7)
+
+2026-12-10T13:15:02.169+09:00  INFO 82766 --- [simulator] [           main] com.fms.simulator.SimulatorApplication   : Starting SimulatorApplication v0.0.1-SNAPSHOT using Java 21.0.12.1 with PID 82766 (/Users/user/Documents/GitHub/fms-mobility/simulator/build/libs/simulator-0.0.1-SNAPSHOT.jar started by user in /Users/user/Documents/GitHub/fms-mobility/simulator)
+2026-12-10T13:15:02.170+09:00  INFO 82766 --- [simulator] [           main] com.fms.simulator.SimulatorApplication   : No active profile set, falling back to 1 default profile: "default"
+2026-12-10T13:15:02.519+09:00  INFO 82766 --- [simulator] [           main] com.fms.simulator.SimulatorApplication   : Started SimulatorApplication in 0.492 seconds (process running for 0.646)
+2026-12-10T13:16:08.677+09:00  INFO 82766 --- [simulator] [           main] com.fms.simulator.SimulatorRunner        : [v3] processed 161894/161894 in 64028ms after replay
+2026-12-10T13:16:09.102+09:00  INFO 82766 --- [simulator] [           main] com.fms.simulator.SimulatorRunner        : [v3] stats: {"data":{"processed":161894,"duplicatesSkipped":0,"late":0,"failed":0,"held":0,"heldVehicles":0,"buffered":0,"latencyP50Ms":45369.5005,"latencyP99Ms":68624.97478,"instances":[{"instanceId":"v3-a","chunks":161894,"vehicles":5000,"partitions":"0,1,2,3,4,5"}]}}
+2026-12-10T13:16:09.374+09:00  INFO 82766 --- [simulator] [           main] com.fms.simulator.SimulatorRunner        : | 조건 | 역순 도착 | 전송 실패 | 누락률 | 중복률 | 순서 오류율 | 오탐 | Precision | Recall | 트립 완전 일치율 |
+2026-12-10T13:16:09.376+09:00  INFO 82766 --- [simulator] [           main] com.fms.simulator.SimulatorRunner        : | partition-c6 | - | 0 | 1.1% | 0.0% | 0.0% | 2478 | 92.4% | 98.9% | 85.1% |

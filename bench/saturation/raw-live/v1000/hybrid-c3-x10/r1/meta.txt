@@ -1,0 +1,7 @@
+data=v1000 chunks=32547 mode=hybrid place=c3 run=r1 label=hybrid-c3 speed=10 live=1
+mode_args=--v3.ordering.mode=hybrid --v3.ordering.allowed-lateness=20s --v3.ordering.gap-timeout=3s
+lag_before=0
+app_start_a=1796881375.337
+app_up_a=1796881378.693
+experiment_start=1796881379.026
+experiment_end=1796881461.673

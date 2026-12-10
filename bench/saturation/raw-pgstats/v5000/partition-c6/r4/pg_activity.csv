@@ -1,0 +1,57 @@
+t,state,wait_event_type,wait_event,count
+1796876450.196,idle,Client,ClientRead,10
+1796876455.204,active,,,1
+1796876455.204,active,Client,ClientRead,2
+1796876455.204,active,IO,WALSync,1
+1796876455.204,idle,Client,ClientRead,4
+1796876455.204,idle in transaction,Client,ClientRead,2
+1796876460.204,active,,,2
+1796876460.204,active,Client,ClientRead,1
+1796876460.204,idle,Client,ClientRead,5
+1796876460.204,idle in transaction,Client,ClientRead,2
+1796876465.204,active,Client,ClientRead,2
+1796876465.204,active,IO,WALWrite,1
+1796876465.204,active,LWLock,WALWrite,1
+1796876465.204,idle,,,1
+1796876465.204,idle,Client,ClientRead,4
+1796876465.204,idle in transaction,,,1
+1796876470.205,active,Client,ClientRead,4
+1796876470.205,idle,,,1
+1796876470.205,idle,Client,ClientRead,4
+1796876470.205,idle in transaction,Client,ClientRead,1
+1796876475.206,active,Client,ClientRead,1
+1796876475.206,idle,Client,ClientRead,5
+1796876475.206,idle in transaction,Client,ClientRead,4
+1796876480.206,idle,Client,ClientRead,5
+1796876480.206,idle in transaction,,,2
+1796876480.206,idle in transaction,Client,ClientRead,3
+1796876485.214,active,,,1
+1796876485.214,active,Client,ClientRead,2
+1796876485.214,active,IO,WALSync,1
+1796876485.214,idle,Client,ClientRead,4
+1796876485.214,idle in transaction,Client,ClientRead,2
+1796876490.216,active,Client,ClientRead,1
+1796876490.216,idle,Client,ClientRead,4
+1796876490.216,idle in transaction,,,2
+1796876490.216,idle in transaction,Client,ClientRead,3
+1796876495.216,active,Client,ClientRead,3
+1796876495.216,idle,Client,ClientRead,5
+1796876495.216,idle in transaction,Client,ClientRead,2
+1796876500.217,active,Client,ClientRead,2
+1796876500.217,active,IO,WALSync,1
+1796876500.217,idle,Client,ClientRead,4
+1796876500.217,idle in transaction,Client,ClientRead,3
+1796876505.218,active,,,1
+1796876505.218,active,Client,ClientRead,2
+1796876505.218,active,IO,WALSync,1
+1796876505.218,idle,Client,ClientRead,4
+1796876505.218,idle in transaction,Client,ClientRead,2
+1796876510.218,active,Client,ClientRead,3
+1796876510.218,idle,Client,ClientRead,4
+1796876510.218,idle in transaction,,,1
+1796876510.218,idle in transaction,Client,ClientRead,2
+1796876515.219,active,Client,ClientRead,1
+1796876515.219,idle,Client,ClientRead,8
+1796876515.219,idle in transaction,Client,ClientRead,1
+1796876520.224,idle,Client,ClientRead,10
+1796876525.229,idle,Client,ClientRead,10

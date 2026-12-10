@@ -1,0 +1,16 @@
+app-a [dedup] 0
+app-a [infra] 0
+app-a [retry] 0
+app-a [dlq] 0
+app-a [conflict] 0
+app-a [reorder] gap timeout 0
+app-a [reorder] gap watermark 101
+app-a [reorder] stall 0
+app-b [dedup] 0
+app-b [infra] 0
+app-b [retry] 0
+app-b [dlq] 0
+app-b [conflict] 0
+app-b [reorder] gap timeout 0
+app-b [reorder] gap watermark 99
+app-b [reorder] stall 0

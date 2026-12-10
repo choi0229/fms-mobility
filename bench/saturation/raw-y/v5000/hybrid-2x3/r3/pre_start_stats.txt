@@ -1,0 +1,6 @@
+t=1796881134.426
+relname|relpages|reltuples|last_analyze|last_autoanalyze|last_autovacuum|n_live_tup|n_mod_since_analyze|reloptions
+chunk_log|0|-1|2026-12-10 04:45:18.836792+00|2026-12-10 05:38:21.741926+00|2026-12-10 05:38:21.627538+00|0|0|autovacuum_enabled=true
+trip_event|0|-1|2026-12-10 04:45:19.148808+00|2026-12-10 05:38:21.814834+00|2026-12-10 05:38:21.75037+00|0|0|autovacuum_enabled=true
+vehicle_hold|0|-1|2026-12-10 04:45:19.306141+00|||0|0|autovacuum_enabled=true
+vehicle_state|0|-1|2026-12-10 04:45:18.989606+00|2026-12-10 05:38:21.582954+00|2026-12-10 05:38:21.547839+00|0|0|autovacuum_enabled=true
