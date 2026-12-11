@@ -2,7 +2,7 @@
 """
 v3 리밸런스 4c 분석. python3 bench/rebalance/analyze.py > bench/results/rebalance.md 용 표 (관찰 절은 손으로)
 
-입력: bench/rebalance/raw/{S0|OUT|TERM|KILL}/r{n}/  (bench/rebalance/run.sh 결과)
+입력: $RAW/{S0|OUT|TERM|KILL}/r{n}/  (RAW 기본 bench/rebalance/raw, 저장소 루트 기준. bench/rebalance/run.sh 결과)
 정의:
 - 이벤트 = run.sh가 chunk_log n_live_tup > 50,000을 본 시각 (meta event=). 모든 시각은 이벤트 기준 초(+ 뒤, − 앞)
 - 기동 = 처음 인스턴스들의 app_start 중 가장 이른 것
@@ -165,6 +165,39 @@ def load(scen, run):
             if msg:
                 ev_lines.append((t - ev, msg))
         v["rlog"][inst] = ev_lines
+    # [reorder] rebalance 줄 (계속 맡는 파티션의 대기 보정, 9ae31b5~). 앱 로그 전체(logs/app-X.log)에서 읽는다
+    v["rb"] = {}
+    for inst in ("app-a", "app-b"):
+        f = os.path.join(d, "logs", f"{inst}.log")
+        if not os.path.exists(f):
+            continue
+        xs = []
+        for l in open(f, errors="replace"):
+            if "[reorder] rebalance" not in l:
+                continue
+            mm = re.search(r"partition=(\d+) (\d+)ms, gap timers shifted vehicles=(\d+)", l)
+            t = logt(l)
+            if mm and t:
+                xs.append((t - ev, int(mm.group(1)), int(mm.group(2)), int(mm.group(3))))
+        v["rb"][inst] = xs
+    # 커밋 거절 (a363539~: [commit] deferred). 스레드별 (이벤트 기준 시각, 파티션들), 그리고 kafka-clients "Failing OffsetCommit" 줄 수
+    v["deferred"] = {}
+    v["failing"] = {}
+    for inst in ("app-a", "app-b"):
+        f = os.path.join(d, "logs", f"{inst}.log")
+        if not os.path.exists(f):
+            continue
+        xs = defaultdict(list)
+        nf = 0
+        for l in open(f, errors="replace"):
+            if "Failing OffsetCommit" in l:
+                nf += 1
+            elif "[commit] deferred" in l:
+                th = re.search(r"\[ntainer#(0-\d+)-C-1\]", l)
+                t = logt(l)
+                xs[th.group(1) if th else "?"].append((t - ev, l.rsplit(":", 1)[1].strip()))
+        v["deferred"][inst] = dict(xs)
+        v["failing"][inst] = nf
     # gap 포기 줄 이벤트 뒤 30초 안
     v["gap30"] = {}
     for inst in ("app-a", "app-b"):
@@ -315,6 +348,26 @@ def main():
                      per("[rebalance] revoked"), per("[rebalance] lost"), per("[commit] rejected")])
     table(["시나리오", "회차", "drop queues 줄", "drop queues 시각·내용", "stall 줄", "stall 시각", "gap 포기 줄 (이벤트 뒤 30s 안)",
            "[rebalance] revoked 줄", "[rebalance] lost 줄", "[commit] rejected 줄"], rows)
+
+    print("## 실행별: [reorder] rebalance 줄 (계속 맡는 파티션의 gap 대기 보정)\n")
+    rows = []
+    for v in runs:
+        for inst, xs in sorted(v["rb"].items()):
+            rows.append([v["scen"], v["run"], inst[-1], len(xs),
+                         "; ".join(f"{t:+.2f} p{p} {ms:,}ms 차량 {n}" for t, p, ms, n in xs) or "–"])
+    table(["시나리오", "회차", "인스턴스", "줄", "이벤트 기준 시각 · 파티션 · 보정 ms · 밀린 차량 수"], rows)
+
+    print("## 실행별: 커밋 거절 ([commit] deferred, 스레드별)\n")
+    rows = []
+    for v in runs:
+        for inst in sorted(v["deferred"]):
+            xs = v["deferred"][inst]
+            n = sum(len(x) for x in xs.values())
+            if n == 0 and v["failing"].get(inst, 0) == 0:
+                continue
+            rows.append([v["scen"], v["run"], inst[-1], v["failing"].get(inst, 0), n,
+                         "; ".join(f"{th} {len(x)}줄 {x[0][0]:+.2f}~{x[-1][0]:+.2f} ({', '.join(sorted({y[1] for y in x}))})" for th, x in sorted(xs.items())) or "–"])
+    table(["시나리오", "회차", "인스턴스", "Failing OffsetCommit 줄", "[commit] deferred 줄", "스레드별 줄 수 · 처음~끝 (이벤트 기준 s) · 파티션"], rows)
 
     print("## 실행별: DLQ·vehicle_hold·[infra]·[retry]·[conflict]·WARN/ERROR\n")
     rows = []

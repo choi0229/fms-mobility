@@ -10,6 +10,8 @@ import org.springframework.kafka.listener.ConsumerAwareRebalanceListener;
 import org.springframework.stereotype.Component;
 
 import java.util.Collection;
+import java.util.HashSet;
+import java.util.Set;
 
 @Slf4j
 @Component
@@ -39,10 +41,14 @@ public class OffsetRebalanceListener implements ConsumerAwareRebalanceListener {
     }
 
     // 새 할당: 예전에 맡았던 파티션이 돌아와도 이전 상태를 쓰지 않는다.
+    // cooperative에서는 계속 맡는 파티션의 상태가 남으므로, 리밸런스로 멈춘 시간을 그 파티션들의 대기에서 뺀다
     @Override
     public void onPartitionsAssigned(Consumer<?, ?> consumer, Collection<TopicPartition> partitions) {
         orderingStrategy.onPartitionsReset(partitions);
         tracker.reset(partitions);
         holdRegistry.clear();   // 새로 맡은 차량의 보류 여부는 DB에서 다시 읽는다
+        Set<TopicPartition> retained = new HashSet<>(consumer.assignment());
+        retained.removeAll(partitions);
+        orderingStrategy.onRebalanceCompleted(retained);
     }
 }

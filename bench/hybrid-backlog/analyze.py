@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """hybrid gap-timeout 변경(워터마크 마지막 전진 뒤부터 셈)의 회귀 비교. bench/hybrid-backlog/run.sh 결과 → 마크다운
 
-사용: python3 bench/hybrid-backlog/analyze.py
+사용: python3 bench/hybrid-backlog/analyze.py  (RAW: 입력 위치, 저장소 루트 기준, 기본 bench/hybrid-backlog/raw)
 비교: reg-hyb ↔ bench/hybrid/raw/0.03/v3h-20s/r{n} (hybrid.md), B2-hyb ↔ bench/stall/raw/B2-hyb/r{n} (stall.md)
 로더·정의는 bench/stall/analyze.py와 같다
 """
@@ -10,7 +10,7 @@ import importlib.util, os
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 spec = importlib.util.spec_from_file_location("stall_an", os.path.join(ROOT, "bench", "stall", "analyze.py"))
 st = importlib.util.module_from_spec(spec); spec.loader.exec_module(st)
-HERE = os.path.join(ROOT, "bench", "hybrid-backlog", "raw")
+HERE = os.path.join(ROOT, os.environ.get("RAW", "bench/hybrid-backlog/raw"))
 
 
 def row(label, v):

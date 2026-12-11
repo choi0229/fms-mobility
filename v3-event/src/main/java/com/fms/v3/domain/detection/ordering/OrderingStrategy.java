@@ -27,4 +27,8 @@ public interface OrderingStrategy {
     default int buffered() {
         return 0;
     }
+
+    // 리밸런스가 끝난 뒤 계속 맡는 파티션. 리밸런스 동안 처리하지 못한 시간을 기다린 시간에서 뺀다 (cooperative)
+    default void onRebalanceCompleted(Collection<TopicPartition> retained) {
+    }
 }

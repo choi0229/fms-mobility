@@ -49,10 +49,11 @@ public class SequenceReorderBuffer implements OrderingStrategy{
     @Override
     public void onChunk(TelemetryChunk chunk, ChunkMeta meta) {
         long now = System.currentTimeMillis();
-        advanceWatermark(meta.partition(), meta.lastRecordedAt(), now);
         // 안쪽 맵도 ConcurrentHashMap: buffered()가 HTTP 스레드에서 순회한다
         Map<String, VehicleQueue> queues = queuesByPartition.computeIfAbsent(meta.partition(), p -> new ConcurrentHashMap<>());
+        // 보정을 먼저: 멈추기 전의 시각들만 민다. 이 묶음으로 전진한 워터마크 시각(now)은 밀지 않는다
         compensateStall(meta.partition(), queues, now);
+        advanceWatermark(meta.partition(), meta.lastRecordedAt(), now);
         VehicleQueue queue = queues.computeIfAbsent(chunk.vehicleId(),
                 id -> new VehicleQueue(id, sequenceReader.nextSeq(id)));
 
@@ -163,8 +164,6 @@ public class SequenceReorderBuffer implements OrderingStrategy{
         }
     }
 
-    // 이 파티션을 마지막으로 다룬 뒤 stall-threshold보다 오래 지났으면 그동안 컨슈머가 멈춰 있었던 것이다.
-    // 그 시간은 빈 번호를 기다린 시간으로 세지 않는다 (멈춘 동안 도착한 묶음은 아직 읽지 못했을 뿐이다)
     private void compensateStall(int partition, Map<String, VehicleQueue> queues, long now) {
         Long last = lastTickByPartition.put(partition, now);
         if (last == null) {
@@ -174,16 +173,7 @@ public class SequenceReorderBuffer implements OrderingStrategy{
         if (stalled < properties.stallThreshold().toMillis()) {
             return;
         }
-        int shifted = 0;
-
-        if (queues != null) {
-            for (VehicleQueue queue : queues.values()) {
-                if(queue.shiftGap(stalled)) {
-                    shifted++;
-                }
-            }
-        }
-        log.info("[reorder] stall partition={} {}ms, gap timers shifted vehicles={}", partition, stalled, shifted);
+        shiftTimers(partition, queues, stalled, "stall");
     }
 
     private void advanceWatermark(int partition, Instant last, long now) {
@@ -202,5 +192,34 @@ public class SequenceReorderBuffer implements OrderingStrategy{
             return Long.MIN_VALUE;
         }
         return lastAdvanceMsByPartition.getOrDefault(partition, Long.MIN_VALUE);
+    }
+
+    // 리밸런스는 기준(stall-threshold)과 상관없이 멈춘 시간을 모두 뺀다. 리밸런스 직후 첫 호출이 유휴 이벤트일 수 있어서다
+    @Override
+    public void onRebalanceCompleted(Collection<TopicPartition> retained) {
+        long now = System.currentTimeMillis();
+        for (TopicPartition tp : retained) {
+            Long last = lastTickByPartition.get(tp.partition());
+            if (last == null) {
+                continue;   // 아직 다룬 적 없는 파티션: 밀 시각이 없다
+            }
+            lastTickByPartition.put(tp.partition(), now);
+            shiftTimers(tp.partition(), queuesByPartition.get(tp.partition()), now - last, "rebalance");
+        }
+    }
+
+    // 멈춘 시간을 기다린 시간에서 뺀다: 빈 번호를 기다리기 시작한 시각과 워터마크가 마지막으로 전진한 시각을 함께 민다
+    // (hybrid timeout은 둘 중 늦은 쪽부터 세므로 하나만 밀면 보정이 안 된다)
+    private void shiftTimers(int partition, Map<String, VehicleQueue> queues, long ms, String reason) {
+        int shifted = 0;
+        if (queues != null) {
+            for (VehicleQueue queue : queues.values()) {
+                if (queue.shiftGap(ms)) {
+                    shifted++;
+                }
+            }
+        }
+        lastAdvanceMsByPartition.computeIfPresent(partition, (p, t) -> t + ms);
+        log.info("[reorder] {} partition={} {}ms, gap timers shifted vehicles={}", reason, partition, ms, shifted);
     }
 }

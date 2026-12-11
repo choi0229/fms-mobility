@@ -1,0 +1,19 @@
+2026-12-11T00:28:46.305+09:00  INFO 45451 --- [v3-event] [ntainer#0-2-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-v3-event-3, groupId=v3-event] Updating assignment with
+	Assigned partitions:                       [telemetry-5]
+	Current owned partitions:                  []
+	Added partitions (assigned - owned):       [telemetry-5]
+	Revoked partitions (owned - assigned):     []
+
+--
+2026-12-11T00:28:46.305+09:00  INFO 45451 --- [v3-event] [ntainer#0-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-v3-event-1, groupId=v3-event] Updating assignment with
+	Assigned partitions:                       [telemetry-0]
+	Current owned partitions:                  []
+	Added partitions (assigned - owned):       [telemetry-0]
+	Revoked partitions (owned - assigned):     []
+
+2026-12-11T00:28:46.305+09:00  INFO 45451 --- [v3-event] [ntainer#0-1-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-v3-event-2, groupId=v3-event] Updating assignment with
+	Assigned partitions:                       [telemetry-2]
+	Current owned partitions:                  []
+	Added partitions (assigned - owned):       [telemetry-2]
+	Revoked partitions (owned - assigned):     []
+

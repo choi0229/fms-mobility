@@ -1,0 +1,67 @@
+t,state,wait_event_type,wait_event,count
+1796947131.879,idle,Client,ClientRead,20
+1796947136.890,active,Client,ClientRead,1
+1796947136.890,idle,Client,ClientRead,16
+1796947136.890,idle in transaction,Client,ClientRead,3
+1796947141.898,active,,,1
+1796947141.898,active,Client,ClientRead,1
+1796947141.898,idle,Client,ClientRead,15
+1796947141.898,idle in transaction,Client,ClientRead,3
+1796947146.898,idle,Client,ClientRead,15
+1796947146.898,idle in transaction,Client,ClientRead,4
+1796947146.898,idle in transaction,IO,WALSync,1
+1796947151.898,active,Client,ClientRead,2
+1796947151.898,active,IO,WALSync,1
+1796947151.898,idle,Client,ClientRead,14
+1796947151.898,idle in transaction,,,1
+1796947151.898,idle in transaction,Client,ClientRead,2
+1796947157.026,active,Client,ClientRead,2
+1796947157.026,active,IO,WALSync,1
+1796947157.026,idle,Client,ClientRead,14
+1796947157.026,idle in transaction,Client,ClientRead,3
+1796947162.027,active,IO,WALSync,1
+1796947162.027,idle,,,1
+1796947162.027,idle,Client,ClientRead,14
+1796947162.027,idle in transaction,,,2
+1796947162.027,idle in transaction,Client,ClientRead,1
+1796947162.027,idle in transaction,LWLock,WALWrite,1
+1796947167.027,active,Client,ClientRead,1
+1796947167.027,idle,Client,ClientRead,7
+1796947167.027,idle in transaction,,,1
+1796947167.027,idle in transaction,Client,ClientRead,1
+1796947172.029,active,Client,ClientRead,1
+1796947172.029,active,IO,WALSync,1
+1796947172.029,active,LWLock,WALWrite,1
+1796947172.029,idle,Client,ClientRead,7
+1796947177.029,idle,Client,ClientRead,8
+1796947177.029,idle in transaction,,,1
+1796947177.029,idle in transaction,Client,ClientRead,1
+1796947182.031,active,Client,ClientRead,1
+1796947182.031,idle,,,1
+1796947182.031,idle,Client,ClientRead,7
+1796947182.031,idle in transaction,Client,ClientRead,1
+1796947187.032,active,,,1
+1796947187.032,idle,Client,ClientRead,7
+1796947187.032,idle in transaction,Client,ClientRead,2
+1796947192.033,active,Client,ClientRead,1
+1796947192.033,idle,Client,ClientRead,8
+1796947192.033,idle in transaction,IO,WALSync,1
+1796947197.033,idle,Client,ClientRead,8
+1796947197.033,idle in transaction,Client,ClientRead,1
+1796947197.033,idle in transaction,IO,WALSync,1
+1796947202.034,active,,,1
+1796947202.034,idle,,,1
+1796947202.034,idle,Client,ClientRead,7
+1796947202.034,idle in transaction,Client,ClientRead,1
+1796947207.042,active,Client,ClientRead,1
+1796947207.042,idle,Client,ClientRead,7
+1796947207.042,idle in transaction,Client,ClientRead,2
+1796947212.042,active,Client,ClientRead,1
+1796947212.042,idle,Client,ClientRead,8
+1796947212.042,idle in transaction,Client,ClientRead,1
+1796947217.042,idle,Client,ClientRead,8
+1796947217.042,idle in transaction,Client,ClientRead,1
+1796947217.042,idle in transaction,IO,WALSync,1
+1796947222.046,active,,,1
+1796947222.046,idle,Client,ClientRead,9
+1796947227.048,idle,Client,ClientRead,10

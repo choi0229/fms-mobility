@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # v3 리밸런스 4c: 밀린 데이터를 비우는 도중 인스턴스를 늘리거나 죽인다 (bench/saturation/drain.sh 바탕, STATS=Y 방식).
-#   a. v3 앱 1개(기본 설정) 기동 → DELETE /admin/reset → 종료 → 4개 테이블 autovacuum_enabled=false. LAG 합 0이 아니면 멈춘다
+#   a. 4개 테이블 autovacuum_enabled=false → v3 앱 1개(기본 설정) 기동 → DELETE /admin/reset → 종료. LAG 합 0이 아니면 멈춘다
 #   b. 앱을 모두 끈 채 simulator --mode=replay --target=v3 --chaos=reordered --chaos-seed=1 --concurrency=8 --speed=Infinity 로 v5000을 쌓는다
 #   c. 기동 직전 통계 → 샘플러 → 시나리오의 처음 인스턴스 기동 → health UP → verify --await-timeout=900 --await-poll=5000
 #      병렬 1: 처리 중 chunk_log n_live_tup ≥ 10,000이면 autovacuum_enabled=true (drain.sh STATS=Y와 같음)
@@ -12,9 +12,9 @@
 #      TERM 2인스턴스 c3 → 이벤트 때 v3-b에 SIGTERM (종료까지 기다린 시각 기록)
 #      KILL 2인스턴스 c3 → 이벤트 때 v3-b에 SIGKILL
 #   e. 저장: post.sh·stats는 v3-a(8083)로. 앱 로그는 인스턴스별로 모두. chunk_log·vehicle_hold·DLQ 끝 오프셋·태그 줄(인스턴스별)·결과 행
-#   멈춤: await timeout, 결과 행 없음, 살아 있어야 할 앱이 죽음 (S0·OUT: a·b, TERM·KILL: a), 쌓기 실패, 쌓기 전 LAG ≠ 0
+#   멈춤: 기동 직전 4개 테이블 reltuples가 모두 -1이 아님, await timeout, 결과 행 없음, 살아 있어야 할 앱이 죽음 (S0·OUT: a·b, TERM·KILL: a), 쌓기 실패, 쌓기 전 LAG ≠ 0
 # 사용: bench/rebalance/run.sh {S0|OUT|TERM|KILL} {r1|r2|r3}
-# 결과: bench/rebalance/raw/{시나리오}/{회차}/  (큰 파일은 logs/ 아래, git 제외)
+# 결과: $OUT_DIR/{시나리오}/{회차}/  (OUT_DIR 기본 bench/rebalance/raw, 저장소 루트 기준. 큰 파일은 logs/ 아래, git 제외)
 set -euo pipefail
 SCEN=${1:?S0|OUT|TERM|KILL}; RUN=${2:?r1}
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
@@ -24,7 +24,8 @@ IN=data/golden/seed42-v5000
 LABEL=$SCEN
 EVENT_AT=${EVENT_AT:-50000}
 THRESH=${Y_RESTORE_AT:-10000}
-DIR=$ROOT/bench/rebalance/raw/$SCEN/$RUN; LOGS=$DIR/logs
+OUT_DIR=${OUT_DIR:-bench/rebalance/raw}
+DIR=$ROOT/$OUT_DIR/$SCEN/$RUN; LOGS=$DIR/logs
 rm -rf "$DIR"; mkdir -p "$LOGS"; echo '*' > "$LOGS/.gitignore"
 TABLES4="v3.chunk_log v3.vehicle_state v3.trip_event v3.vehicle_hold"
 now() { python3 -c 'import time; print(f"{time.time():.3f}")'; }
@@ -62,13 +63,15 @@ esac
 CHUNKS=$(wc -l < "$ROOT/simulator/$IN/telemetry.jsonl" | tr -d ' ')
 { echo "data=v5000 chunks=$CHUNKS scenario=$SCEN run=$RUN label=$LABEL first=${FIRST// /,} event_at=$EVENT_AT stats=Y"; echo "mode_args=${MODE_ARGS[*]}"; } > "$DIR/meta.txt"
 
-# a. reset → 통계 고정 → LAG 0 확인
+# a. 통계 고정 → reset → LAG 0 확인
+#    autovacuum을 reset "전"에 끈다. reset 뒤에 끄면 그 사이 autovacuum이 빈 테이블을 분석해 reltuples가 0이 될 수 있다
+#    (raw-coop2/excluded/OUT-r1). TRUNCATE는 reloptions를 지우지 않는다
+for t in $TABLES4; do psqlc "ALTER TABLE $t SET (autovacuum_enabled = false)" > /dev/null || fail "alter $t"; done
+echo "stats_set=$(now)" >> "$DIR/meta.txt"
 java -jar "$JAR" > "$LOGS/reset-app.log" 2>&1 & RP=$!
 up 8083 || fail "reset app did not start"
 curl -sf -X DELETE localhost:8083/admin/reset > /dev/null || fail "reset failed"
 echo "reset_done=$(now)" >> "$DIR/meta.txt"
-for t in $TABLES4; do psqlc "ALTER TABLE $t SET (autovacuum_enabled = false)" > /dev/null || fail "alter $t"; done
-echo "stats_set=$(now)" >> "$DIR/meta.txt"
 kill "$RP"; wait "$RP" 2>/dev/null || true
 L=$(lagsum); echo "lag_before=$L" >> "$DIR/meta.txt"
 [ "$L" = 0 ] || fail "LAG before replay = $L"
@@ -88,6 +91,9 @@ echo "$REPLAY" | grep -q 'failed=0,' || fail "replay failed > 0"
 { echo "t=$(now)"; echo "relname|relpages|reltuples|last_analyze|last_autoanalyze|last_autovacuum|n_live_tup|n_mod_since_analyze|reloptions"
   psqlc "SELECT c.relname, c.relpages, c.reltuples, coalesce(s.last_analyze::text,''), coalesce(s.last_autoanalyze::text,''), coalesce(s.last_autovacuum::text,''), s.n_live_tup, s.n_mod_since_analyze, coalesce(array_to_string(c.reloptions, ';'),'') FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace JOIN pg_stat_user_tables s ON s.relid = c.oid WHERE n.nspname = 'v3' AND c.relname IN ('chunk_log','vehicle_state','trip_event','vehicle_hold') ORDER BY c.relname"
 } > "$DIR/pre_start_stats.txt" || fail "pre-start stats"
+# 기동 직전 4개 테이블 reltuples가 모두 -1(분석된 적 없음)이 아니면 멈춘다
+RT=$(awk -F'|' 'NR>2{print $3}' "$DIR/pre_start_stats.txt" | sort -u | tr '\n' ' ')
+[ "$RT" = "-1 " ] || fail "pre-start reltuples not all -1: $RT"
 : > "$DIR/pids.txt"; rm -f "$DIR/.stop" "$DIR/.verify_done"
 python3 "$ROOT/bench/saturation/sample.py" "$DIR" "$DIR/pids.txt" "$DIR/.stop" & SAMPLER=$!
 sleep 2
@@ -152,12 +158,13 @@ docker exec fms-postgres psql -U root -d fms -c "\copy (SELECT vehicle_id, chunk
 "$ROOT/bench/dlq/offsets.sh" > "$DIR/dlq_after.txt"
 for f in "$LOGS"/app-*.log; do
   i=$(basename "$f" .log)
-  for tag in '[dedup]' '[infra]' '[retry]' '[dlq]' '[conflict]' '[reorder] gap timeout' '[reorder] gap watermark' '[reorder] stall' '[reorder] drop queues' '[rebalance] revoked' '[rebalance] lost' '[commit] rejected'; do
+  for tag in '[dedup]' '[infra]' '[retry]' '[dlq]' '[conflict]' '[reorder] gap timeout' '[reorder] gap watermark' '[reorder] stall' '[reorder] drop queues' '[rebalance] revoked' '[rebalance] lost' '[commit] rejected' '[commit] deferred'; do
     n=$(grep -cF "$tag" "$f" || true); echo "$i $tag $n"
   done
   grep -E '^[^ ]+ +(WARN|ERROR) ' "$f" > "$DIR/$i-warn_error.log" || true
-  grep -E '\[rebalance\]|\[reorder\] (drop|stall)|Adding newly assigned|Revoke previously assigned|Lost previously assigned|Successfully synced group|Request joining group|Member .* sending LeaveGroup|partitions (assigned|revoked)|Shutting down|stopped|Consumer stopped' "$f" > "$DIR/$i-rebalance.log" || true
+  grep -E '\[rebalance\]|\[reorder\] (drop|stall)|Adding newly assigned|Revoke previously assigned|Lost previously assigned|Successfully synced group|Request joining group|Member .* sending LeaveGroup|partitions (assigned|revoked)|Shutting down|stopped|Consumer stopped|\[commit\]' "$f" > "$DIR/$i-rebalance.log" || true
   grep -F '[dedup]' "$f" > "$DIR/$i-dedup.log" || true
+  grep -A5 'Updating assignment with' "$f" > "$DIR/$i-assignment.log" || true   # cooperative: 할당 갱신(Assigned/Added/Revoked) 블록
   grep -F '[reorder] gap ' "$f" > "$LOGS/$i-gap.log" || true
 done > "$DIR/tags.txt"
 grep -E 'processed [0-9]+/[0-9]+|await timeout|\| ' "$DIR/verify.log" | sed 's/.*SimulatorRunner *: //' > "$DIR/verify_result.txt" || true

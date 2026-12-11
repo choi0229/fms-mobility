@@ -264,6 +264,118 @@ class SequenceReorderBufferTest {
         assertThat(skippedAfter - waitStart).isGreaterThanOrEqualTo(200).isLessThan(500);
     }
 
+    // p. hybrid 리밸런스: 워터마크 전진(gap 대기 시작보다 gap-timeout 이상 뒤까지) → 350ms 호출 없음(< stall-threshold 600ms)
+    //    → onRebalanceCompleted → 바로 onIdle: 포기하지 않는다. 그 뒤 onIdle만 오면 리밸런스 완료 뒤 gap-timeout(200ms)이 지나 포기한다
+    @Test
+    void hybrid_리밸런스로_멈춘_시간은_기준_미만이어도_gap_timeout에서_뺀다() throws InterruptedException {
+        SequenceReorderBuffer buffer = buffer(true, Duration.ofMillis(200), Duration.ofMillis(600));
+        waitOnSeq2(buffer);
+        advanceWatermarkEvery100ms(buffer, 3);
+
+        Thread.sleep(350);
+        long resumed = System.currentTimeMillis();
+        buffer.onRebalanceCompleted(assigned());
+        buffer.onIdle(assigned());
+        assertThat(handler.handled).doesNotContain("car-1#2");
+        assertThat(buffer.buffered()).isEqualTo(1);
+
+        long skipped = onIdleEvery100msUntilSkipped(buffer, 6);
+        assertThat(skipped - resumed).isGreaterThanOrEqualTo(200);
+        assertThat(buffer.buffered()).isZero();
+    }
+
+    // q. p의 대조군: onRebalanceCompleted 없이 onIdle이면 (350ms < stall-threshold라 보정 없이) 첫 onIdle에서 timeout으로 포기한다
+    @Test
+    void hybrid_리밸런스_보정이_없으면_기준_미만_정지_뒤_첫_onIdle에서_포기한다() throws InterruptedException {
+        SequenceReorderBuffer buffer = buffer(true, Duration.ofMillis(200), Duration.ofMillis(600));
+        waitOnSeq2(buffer);
+        advanceWatermarkEvery100ms(buffer, 3);
+
+        Thread.sleep(350);
+        buffer.onIdle(assigned());
+        assertThat(handler.handled).contains("car-1#2");
+        assertThat(buffer.buffered()).isZero();
+    }
+
+    // r. hybrid stall: 워터마크가 gap 대기 시작보다 gap-timeout 이상 뒤까지 전진한 뒤 500ms 정지(≥ stall-threshold 300ms).
+    //    정지 뒤 첫 호출이 onIdle이어도 포기하지 않는다 (gapSince만 밀면 lastAdvance 기준으로 timeout이 난다)
+    @Test
+    void hybrid_정지_보정은_워터마크_전진_시각도_민다() throws InterruptedException {
+        SequenceReorderBuffer buffer = buffer(true, Duration.ofMillis(200), Duration.ofMillis(300));
+        waitOnSeq2(buffer);
+        advanceWatermarkEvery100ms(buffer, 3);
+
+        Thread.sleep(500);
+        long resumed = System.currentTimeMillis();
+        buffer.onIdle(assigned());
+        assertThat(handler.handled).doesNotContain("car-1#2");
+        assertThat(buffer.buffered()).isEqualTo(1);
+
+        long skipped = onIdleEvery100msUntilSkipped(buffer, 6);
+        assertThat(skipped - resumed).isGreaterThanOrEqualTo(200);
+    }
+
+    // t. hybrid stall: 500ms 정지(≥ stall-threshold 300ms) 뒤 첫 호출이 워터마크를 전진시키는 onChunk면,
+    //    timeout은 그 재개 시각 + gap-timeout(200ms)에 난다 (보정이 방금 전진한 시각을 미래로 밀지 않는다)
+    @Test
+    void hybrid_정지_뒤_첫_호출이_워터마크를_전진시키면_재개_시각부터_gap_timeout을_센다() throws InterruptedException {
+        SequenceReorderBuffer buffer = buffer(true, Duration.ofMillis(200), Duration.ofMillis(300));
+        waitOnSeq2(buffer);
+        advanceWatermarkEvery100ms(buffer, 3);
+
+        Thread.sleep(500);
+        long resumed = System.currentTimeMillis();
+        buffer.onChunk(chunk("car-2", 3), meta(T0.plusSeconds(5)));   // 워터마크 전진 (car-2 #0~#2의 last는 T0+2~4초)
+        assertThat(handler.handled).contains("car-2#3").doesNotContain("car-1#2");
+
+        long skipped = -1;
+        for (int i = 0; i < 10 && skipped < 0; i++) {
+            Thread.sleep(100);
+            long called = System.currentTimeMillis();
+            buffer.onIdle(assigned());
+            if (handler.handled.contains("car-1#2")) {
+                skipped = called;
+            }
+        }
+        assertThat(skipped).as("onIdle 10번(1초) 안에 #2를 포기").isPositive();
+        assertThat(skipped - resumed).isGreaterThanOrEqualTo(200).isLessThan(500);
+        assertThat(buffer.buffered()).isZero();
+    }
+
+    // s. onRebalanceCompleted는 한 번도 다루지 않은(lastTick 없는) 파티션에는 아무 일도 하지 않는다:
+    //    그 뒤 그 파티션은 처음 보는 파티션과 똑같이 동작한다 (stall-threshold 300ms보다 오래 지난 뒤 첫 묶음에서도 보정 없음 →
+    //    빈 번호는 기다리기 시작한 뒤 gap-timeout 200ms에 포기). 다른 파티션의 대기도 그대로다
+    @Test
+    void 리밸런스_완료는_모르는_파티션에_아무_일도_하지_않는다() throws InterruptedException {
+        SequenceReorderBuffer buffer = buffer(true, Duration.ofMillis(200), Duration.ofMillis(300));
+        waitOnSeq2(buffer);
+        int other = PARTITION + 1;
+        List<TopicPartition> otherAssigned = List.of(new TopicPartition("telemetry", other));
+
+        buffer.onRebalanceCompleted(otherAssigned);
+        assertThat(handler.handled).containsExactly("car-1#0");
+        assertThat(buffer.buffered()).isEqualTo(1);
+
+        Thread.sleep(500);
+        // #2의 last를 #0보다 이르게 둬서 두 번째 묶음은 워터마크를 전진시키지 않는다 (첫 묶음 때의 기준 시각이 그대로 남는다)
+        buffer.onChunk(chunk("car-9", 0), meta(other, T0.plusSeconds(1)));
+        long waitStart = System.currentTimeMillis();
+        buffer.onChunk(chunk("car-9", 2), meta(other, T0));
+        assertThat(handler.handled).contains("car-9#0").doesNotContain("car-9#2");
+
+        long skipped = -1;
+        for (int i = 0; i < 6 && skipped < 0; i++) {
+            Thread.sleep(100);
+            long called = System.currentTimeMillis();
+            buffer.onIdle(otherAssigned);
+            if (handler.handled.contains("car-9#2")) {
+                skipped = called;
+            }
+        }
+        assertThat(skipped).as("onIdle 6번(600ms) 안에 car-9#2를 포기").isPositive();
+        assertThat(skipped - waitStart).isGreaterThanOrEqualTo(200).isLessThan(500);
+    }
+
     // o. 컨슈머 역할 스레드가 새 차량을 계속 추가하는 동안 다른 스레드가 buffered()를 불러도 예외가 없다
     @Test
     void 새_차량이_추가되는_동안_다른_스레드의_buffered는_예외가_없다() throws InterruptedException {
@@ -401,7 +513,11 @@ class SequenceReorderBufferTest {
 
     // 묶음 안 데이터가 한 시각뿐인 것으로 둔다 (first = last)
     private ChunkMeta meta(Instant recordedAt) {
-        return new ChunkMeta(PARTITION, nextOffset++, Instant.EPOCH, recordedAt, recordedAt);
+        return meta(PARTITION, recordedAt);
+    }
+
+    private ChunkMeta meta(int partition, Instant recordedAt) {
+        return new ChunkMeta(partition, nextOffset++, Instant.EPOCH, recordedAt, recordedAt);
     }
 
     private static List<TopicPartition> assigned() {
