@@ -1,0 +1,4 @@
+event=1796916816.328
+event_n_live=50874
+event_signal=TERM pid=46988
+event_b_exited=1796916816.766

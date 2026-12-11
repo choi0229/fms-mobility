@@ -1,0 +1,4 @@
+event=1796917532.728
+event_n_live=51476
+event_signal=KILL pid=50737
+event_b_exited=1796917532.860
