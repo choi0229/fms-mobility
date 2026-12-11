@@ -315,6 +315,33 @@ class SequenceReorderBufferTest {
         assertThat(skipped - resumed).isGreaterThanOrEqualTo(200);
     }
 
+    // t. hybrid stall: 500ms 정지(≥ stall-threshold 300ms) 뒤 첫 호출이 워터마크를 전진시키는 onChunk면,
+    //    timeout은 그 재개 시각 + gap-timeout(200ms)에 난다 (보정이 방금 전진한 시각을 미래로 밀지 않는다)
+    @Test
+    void hybrid_정지_뒤_첫_호출이_워터마크를_전진시키면_재개_시각부터_gap_timeout을_센다() throws InterruptedException {
+        SequenceReorderBuffer buffer = buffer(true, Duration.ofMillis(200), Duration.ofMillis(300));
+        waitOnSeq2(buffer);
+        advanceWatermarkEvery100ms(buffer, 3);
+
+        Thread.sleep(500);
+        long resumed = System.currentTimeMillis();
+        buffer.onChunk(chunk("car-2", 3), meta(T0.plusSeconds(5)));   // 워터마크 전진 (car-2 #0~#2의 last는 T0+2~4초)
+        assertThat(handler.handled).contains("car-2#3").doesNotContain("car-1#2");
+
+        long skipped = -1;
+        for (int i = 0; i < 10 && skipped < 0; i++) {
+            Thread.sleep(100);
+            long called = System.currentTimeMillis();
+            buffer.onIdle(assigned());
+            if (handler.handled.contains("car-1#2")) {
+                skipped = called;
+            }
+        }
+        assertThat(skipped).as("onIdle 10번(1초) 안에 #2를 포기").isPositive();
+        assertThat(skipped - resumed).isGreaterThanOrEqualTo(200).isLessThan(500);
+        assertThat(buffer.buffered()).isZero();
+    }
+
     // s. onRebalanceCompleted는 한 번도 다루지 않은(lastTick 없는) 파티션에는 아무 일도 하지 않는다:
     //    그 뒤 그 파티션은 처음 보는 파티션과 똑같이 동작한다 (stall-threshold 300ms보다 오래 지난 뒤 첫 묶음에서도 보정 없음 →
     //    빈 번호는 기다리기 시작한 뒤 gap-timeout 200ms에 포기). 다른 파티션의 대기도 그대로다
