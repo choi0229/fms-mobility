@@ -13,8 +13,9 @@
 #   OUT=bench/saturation/raw-check bench/saturation/drain.sh …   # 결과 위치 (기본 bench/saturation/raw)
 #   STATS=X|Y bench/saturation/drain.sh …   # 통계 상태 (기본 none: 아무것도 안 함)
 #     X: reset 직후 v3 테이블 4개 ANALYZE (빈 테이블 분석 상태) → 쌓기 → 기동
-#     Y: reset 직후 4개 테이블 autovacuum_enabled=false → 쌓기 → 앱 기동 → 처리 중 chunk_log n_live_tup ≥ Y_RESTORE_AT(기본 10000)이 되면 true
+#     Y: reset 전에 4개 테이블 autovacuum_enabled=false → reset → 쌓기 → 앱 기동 → 처리 중 chunk_log n_live_tup ≥ Y_RESTORE_AT(기본 10000)이 되면 true
 #        (verify와 병렬로 1초 간격 확인. verify가 먼저 끝나면 그때 true. 다시 켠 시각·그때 n_live_tup → meta.txt stats_restored·stats_restored_n_live)
+#        기동 직전 4개 테이블 reltuples가 모두 -1이 아니면 멈춘다
 #   앱 기동 직전 4개 테이블 pg_class relpages·reltuples, pg_stat_user_tables last_analyze·last_autoanalyze 등 → pre_start_stats.txt
 # 결과: bench/saturation/raw/{데이터}/{모드}-{배치}/{회차}/  (큰 파일 chunk_log.csv.gz·events.json·앱 로그는 logs/ 아래, git 제외)
 set -euo pipefail
@@ -62,16 +63,21 @@ esac
 CHUNKS=$(wc -l < "$ROOT/simulator/$IN/telemetry.jsonl" | tr -d ' ')
 { echo "data=$DATA chunks=$CHUNKS mode=$MODE place=$PLACE run=$RUN label=$LABEL replay_concurrency=$RC stats=$STATS"; echo "mode_args=${MODE_ARGS[*]}"; } > "$DIR/meta.txt"
 
-# a. reset → LAG 0 확인
+# a. (Y: 통계 고정) → reset → (X: 빈 테이블 분석) → LAG 0 확인
+#    Y는 autovacuum을 reset "전"에 끈다. reset 뒤에 끄면 그 사이 autovacuum이 빈 테이블을 분석해 reltuples가 0이 될 수 있다
+#    (bench/rebalance/raw-coop2/excluded/OUT-r1). TRUNCATE는 reloptions를 지우지 않는다
+if [ "$STATS" = Y ]; then
+  for t in $TABLES4; do psqlc "ALTER TABLE $t SET (autovacuum_enabled = false)" > /dev/null || fail "alter $t"; done
+  echo "stats_set=$(now)" >> "$DIR/meta.txt"
+fi
 java -jar "$JAR" > "$LOGS/reset-app.log" 2>&1 & PIDS=($!)
 up 8083 || fail "reset app did not start"
 curl -sf -X DELETE localhost:8083/admin/reset > /dev/null || fail "reset failed"
 echo "reset_done=$(now)" >> "$DIR/meta.txt"
-case $STATS in
-  X) for t in $TABLES4; do psqlc "ANALYZE $t" > /dev/null || fail "analyze $t"; done ;;
-  Y) for t in $TABLES4; do psqlc "ALTER TABLE $t SET (autovacuum_enabled = false)" > /dev/null || fail "alter $t"; done ;;
-esac
-[ "$STATS" = none ] || echo "stats_set=$(now)" >> "$DIR/meta.txt"
+if [ "$STATS" = X ]; then
+  for t in $TABLES4; do psqlc "ANALYZE $t" > /dev/null || fail "analyze $t"; done
+  echo "stats_set=$(now)" >> "$DIR/meta.txt"
+fi
 kill "${PIDS[0]}"; wait "${PIDS[0]}" 2>/dev/null || true; PIDS=()
 L=$(lagsum); echo "lag_before=$L" >> "$DIR/meta.txt"
 [ "$L" = 0 ] || fail "LAG before replay = $L"
@@ -104,6 +110,11 @@ rm -f "$DIR/.verify_done"
 { echo "t=$(now)"; echo "relname|relpages|reltuples|last_analyze|last_autoanalyze|last_autovacuum|n_live_tup|n_mod_since_analyze|reloptions"
   psqlc "SELECT c.relname, c.relpages, c.reltuples, coalesce(s.last_analyze::text,''), coalesce(s.last_autoanalyze::text,''), coalesce(s.last_autovacuum::text,''), s.n_live_tup, s.n_mod_since_analyze, coalesce(array_to_string(c.reloptions, ';'),'') FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace JOIN pg_stat_user_tables s ON s.relid = c.oid WHERE n.nspname = 'v3' AND c.relname IN ('chunk_log','vehicle_state','trip_event','vehicle_hold') ORDER BY c.relname"
 } > "$DIR/pre_start_stats.txt" || fail "pre-start stats"
+# Y: 기동 직전 4개 테이블 reltuples가 모두 -1(분석된 적 없음)이 아니면 멈춘다
+if [ "$STATS" = Y ]; then
+  RT=$(awk -F'|' 'NR>2{print $3}' "$DIR/pre_start_stats.txt" | sort -u | tr '\n' ' ')
+  [ "$RT" = "-1 " ] || fail "pre-start reltuples not all -1: $RT"
+fi
 : > "$DIR/pids.txt"; rm -f "$DIR/.stop"
 python3 "$ROOT/bench/saturation/sample.py" "$DIR" "$DIR/pids.txt" "$DIR/.stop" & SAMPLER=$!
 sleep 2
