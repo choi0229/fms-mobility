@@ -1,8 +1,13 @@
 // 버전과 무관한 도메인 + 탐지 로직. Spring 의존성 없이 순수 Java로 유지한다.
 plugins {
     id 'java-library'
+    // GeofenceIndex 공통 계약 테스트·테스트용 주차장을 다른 모듈(geo-bench)의 테스트에서도 쓴다
+    id 'java-test-fixtures'
 }
 
 dependencies {
     api 'org.locationtech.jts:jts-core:1.20.0'
+
+    testFixturesApi 'org.junit.jupiter:junit-jupiter'
+    testFixturesApi 'org.assertj:assertj-core'
 }

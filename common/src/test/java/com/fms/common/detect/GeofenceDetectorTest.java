@@ -17,10 +17,11 @@ class GeofenceDetectorTest {
 
     private static final Instant T = Instant.parse("2026-12-01T09:00:00Z");
 
-    // p1: (37.5, 127.0) 중심, p2: p1과 일부 겹침
+    // p1: (37.5, 127.0) 중심, p2: p1과 일부 겹침.
+    // 일부러 p2, p1 순서로 넣는다: 인덱스가 id 순 정렬을 빼면 겹친_주차장 진입 순서 테스트가 실패해야 한다
     private final BruteForceGeofenceIndex index = new BruteForceGeofenceIndex(List.of(
-            square("p1", 37.5, 127.0, 0.001),
-            square("p2", 37.5005, 127.0005, 0.001)));
+            square("p2", 37.5005, 127.0005, 0.001),
+            square("p1", 37.5, 127.0, 0.001)));
     private final GeofenceDetector detector = new GeofenceDetector(index);
 
     private VehicleSnapshot state(boolean ignitionOn, String... insideIds) {

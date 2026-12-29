@@ -5,4 +5,19 @@ plugins {
 
 dependencies {
     implementation project(':common')
+    implementation 'com.fasterxml.jackson.core:jackson-databind'   // GeoJSON 로더 (버전은 Boot BOM)
+
+    testImplementation testFixtures(project(':common'))             // GeofenceIndexContractTest, GeofenceFixtures
+    testImplementation 'org.junit.jupiter:junit-jupiter-params'
+}
+
+tasks.named('test') {
+    // 정답 대조 테스트의 입력 (git 제외). 없으면 그 테스트는 이유를 찍고 건너뛴다
+    systemProperty 'geo.data.dir', rootProject.file('data/geo').absolutePath
+    maxHeapSize = '2g'
+    testLogging {
+        events 'passed', 'skipped', 'failed'
+        showStandardStreams = true
+        exceptionFormat = 'full'
+    }
 }
