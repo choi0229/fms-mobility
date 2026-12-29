@@ -146,10 +146,10 @@ public class VehicleTrack {
         if (!ignitionOn) {
             return;
         }
-        Set<String> now = index.containing(lat, lon);
+        List<String> now = index.containing(lat, lon);
         inside.stream().filter(id -> !now.contains(id)).sorted()
                 .forEach(id -> groundTruth.add(new TripEvent(vehicleId, TripEventType.GEOFENCE_EXIT, clock, id)));
-        now.stream().filter(id -> !inside.contains(id)).sorted()
+        now.stream().filter(id -> !inside.contains(id))
                 .forEach(id -> groundTruth.add(new TripEvent(vehicleId, TripEventType.GEOFENCE_ENTER, clock, id)));
         inside = new HashSet<>(now);
     }
