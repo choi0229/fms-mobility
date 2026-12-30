@@ -1,0 +1,686 @@
+[
+    {
+        "jmhVersion" : "1.37",
+        "benchmark" : "com.fms.geo.bench.BuildBenchmark.build",
+        "mode" : "ss",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/Users/user/Library/Java/JavaVirtualMachines/temurin-21.0.12.1/Contents/Home/bin/java",
+        "jvmArgs" : [
+            "-Xms4g",
+            "-Xmx4g",
+            "-Dgeo.data.dir=/Users/user/Documents/GitHub/fms-mobility/data/geo"
+        ],
+        "jdkVersion" : "21.0.12.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "21.0.12.1+1-LTS",
+        "warmupIterations" : 0,
+        "warmupTime" : "single-shot",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 10,
+        "measurementTime" : "single-shot",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "target" : "seoul-bruteforce"
+        },
+        "primaryMetric" : {
+            "score" : 0.5930127,
+            "scoreError" : 0.11574936310312096,
+            "scoreConfidence" : [
+                0.477263336896879,
+                0.708762063103121
+            ],
+            "scorePercentiles" : {
+                "0.0" : 0.530792,
+                "50.0" : 0.5549999999999999,
+                "90.0" : 0.7501423,
+                "95.0" : 0.756084,
+                "99.0" : 0.756084,
+                "99.9" : 0.756084,
+                "99.99" : 0.756084,
+                "99.999" : 0.756084,
+                "99.9999" : 0.756084,
+                "100.0" : 0.756084
+            },
+            "scoreUnit" : "ms/op",
+            "rawData" : [
+                [
+                    0.756084,
+                    0.696667,
+                    0.554542,
+                    0.5405,
+                    0.555458,
+                    0.60675,
+                    0.530792,
+                    0.534917,
+                    0.546917,
+                    0.6075
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.37",
+        "benchmark" : "com.fms.geo.bench.BuildBenchmark.build",
+        "mode" : "ss",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/Users/user/Library/Java/JavaVirtualMachines/temurin-21.0.12.1/Contents/Home/bin/java",
+        "jvmArgs" : [
+            "-Xms4g",
+            "-Xmx4g",
+            "-Dgeo.data.dir=/Users/user/Documents/GitHub/fms-mobility/data/geo"
+        ],
+        "jdkVersion" : "21.0.12.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "21.0.12.1+1-LTS",
+        "warmupIterations" : 0,
+        "warmupTime" : "single-shot",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 10,
+        "measurementTime" : "single-shot",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "target" : "seoul-strtree"
+        },
+        "primaryMetric" : {
+            "score" : 3.9510832999999996,
+            "scoreError" : 3.8234962502356877,
+            "scoreConfidence" : [
+                0.1275870497643119,
+                7.774579550235687
+            ],
+            "scorePercentiles" : {
+                "0.0" : 2.745042,
+                "50.0" : 3.1853540000000002,
+                "90.0" : 10.347108600000004,
+                "95.0" : 11.085167,
+                "99.0" : 11.085167,
+                "99.9" : 11.085167,
+                "99.99" : 11.085167,
+                "99.999" : 11.085167,
+                "99.9999" : 11.085167,
+                "100.0" : 11.085167
+            },
+            "scoreUnit" : "ms/op",
+            "rawData" : [
+                [
+                    11.085167,
+                    3.704583,
+                    3.634833,
+                    3.333625,
+                    2.954542,
+                    2.814791,
+                    3.327,
+                    2.745042,
+                    2.867542,
+                    3.043708
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.37",
+        "benchmark" : "com.fms.geo.bench.BuildBenchmark.build",
+        "mode" : "ss",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/Users/user/Library/Java/JavaVirtualMachines/temurin-21.0.12.1/Contents/Home/bin/java",
+        "jvmArgs" : [
+            "-Xms4g",
+            "-Xmx4g",
+            "-Dgeo.data.dir=/Users/user/Documents/GitHub/fms-mobility/data/geo"
+        ],
+        "jdkVersion" : "21.0.12.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "21.0.12.1+1-LTS",
+        "warmupIterations" : 0,
+        "warmupTime" : "single-shot",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 10,
+        "measurementTime" : "single-shot",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "target" : "seoul-h3-10"
+        },
+        "primaryMetric" : {
+            "score" : 645.9120375,
+            "scoreError" : 133.86739662024752,
+            "scoreConfidence" : [
+                512.0446408797525,
+                779.7794341202475
+            ],
+            "scorePercentiles" : {
+                "0.0" : 614.842792,
+                "50.0" : 616.5641665,
+                "90.0" : 870.3831625000001,
+                "95.0" : 897.76075,
+                "99.0" : 897.76075,
+                "99.9" : 897.76075,
+                "99.99" : 897.76075,
+                "99.999" : 897.76075,
+                "99.9999" : 897.76075,
+                "100.0" : 897.76075
+            },
+            "scoreUnit" : "ms/op",
+            "rawData" : [
+                [
+                    897.76075,
+                    616.100375,
+                    615.642958,
+                    620.602708,
+                    621.6915,
+                    615.496834,
+                    615.969625,
+                    614.842792,
+                    617.027958,
+                    623.984875
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.37",
+        "benchmark" : "com.fms.geo.bench.BuildBenchmark.build",
+        "mode" : "ss",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/Users/user/Library/Java/JavaVirtualMachines/temurin-21.0.12.1/Contents/Home/bin/java",
+        "jvmArgs" : [
+            "-Xms4g",
+            "-Xmx4g",
+            "-Dgeo.data.dir=/Users/user/Documents/GitHub/fms-mobility/data/geo"
+        ],
+        "jdkVersion" : "21.0.12.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "21.0.12.1+1-LTS",
+        "warmupIterations" : 0,
+        "warmupTime" : "single-shot",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 10,
+        "measurementTime" : "single-shot",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "target" : "seoul-h3-11"
+        },
+        "primaryMetric" : {
+            "score" : 773.7176958,
+            "scoreError" : 84.78957318741871,
+            "scoreConfidence" : [
+                688.9281226125813,
+                858.5072689874187
+            ],
+            "scorePercentiles" : {
+                "0.0" : 751.906833,
+                "50.0" : 754.0459585,
+                "90.0" : 915.9433253000001,
+                "95.0" : 932.965917,
+                "99.0" : 932.965917,
+                "99.9" : 932.965917,
+                "99.99" : 932.965917,
+                "99.999" : 932.965917,
+                "99.9999" : 932.965917,
+                "100.0" : 932.965917
+            },
+            "scoreUnit" : "ms/op",
+            "rawData" : [
+                [
+                    932.965917,
+                    753.757083,
+                    753.892958,
+                    760.423709,
+                    754.173625,
+                    762.74,
+                    752.817083,
+                    760.581458,
+                    753.918292,
+                    751.906833
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.37",
+        "benchmark" : "com.fms.geo.bench.BuildBenchmark.build",
+        "mode" : "ss",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/Users/user/Library/Java/JavaVirtualMachines/temurin-21.0.12.1/Contents/Home/bin/java",
+        "jvmArgs" : [
+            "-Xms4g",
+            "-Xmx4g",
+            "-Dgeo.data.dir=/Users/user/Documents/GitHub/fms-mobility/data/geo"
+        ],
+        "jdkVersion" : "21.0.12.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "21.0.12.1+1-LTS",
+        "warmupIterations" : 0,
+        "warmupTime" : "single-shot",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 10,
+        "measurementTime" : "single-shot",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "target" : "seoul-h3-12"
+        },
+        "primaryMetric" : {
+            "score" : 1016.399375,
+            "scoreError" : 91.80948741641184,
+            "scoreConfidence" : [
+                924.5898875835882,
+                1108.2088624164119
+            ],
+            "scorePercentiles" : {
+                "0.0" : 990.88475,
+                "50.0" : 996.391417,
+                "90.0" : 1170.8134083,
+                "95.0" : 1188.45675,
+                "99.0" : 1188.45675,
+                "99.9" : 1188.45675,
+                "99.99" : 1188.45675,
+                "99.999" : 1188.45675,
+                "99.9999" : 1188.45675,
+                "100.0" : 1188.45675
+            },
+            "scoreUnit" : "ms/op",
+            "rawData" : [
+                [
+                    1188.45675,
+                    997.108209,
+                    994.80675,
+                    993.517083,
+                    1012.023333,
+                    994.458042,
+                    997.144625,
+                    995.674625,
+                    999.919583,
+                    990.88475
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.37",
+        "benchmark" : "com.fms.geo.bench.BuildBenchmark.build",
+        "mode" : "ss",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/Users/user/Library/Java/JavaVirtualMachines/temurin-21.0.12.1/Contents/Home/bin/java",
+        "jvmArgs" : [
+            "-Xms4g",
+            "-Xmx4g",
+            "-Dgeo.data.dir=/Users/user/Documents/GitHub/fms-mobility/data/geo"
+        ],
+        "jdkVersion" : "21.0.12.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "21.0.12.1+1-LTS",
+        "warmupIterations" : 0,
+        "warmupTime" : "single-shot",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 10,
+        "measurementTime" : "single-shot",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "target" : "seoul-postgis"
+        },
+        "primaryMetric" : {
+            "score" : 62.355000100000005,
+            "scoreError" : 43.87013607716802,
+            "scoreConfidence" : [
+                18.484864022831985,
+                106.22513617716803
+            ],
+            "scorePercentiles" : {
+                "0.0" : 48.804875,
+                "50.0" : 51.934416999999996,
+                "90.0" : 135.82673750000004,
+                "95.0" : 143.5585,
+                "99.0" : 143.5585,
+                "99.9" : 143.5585,
+                "99.99" : 143.5585,
+                "99.999" : 143.5585,
+                "99.9999" : 143.5585,
+                "100.0" : 143.5585
+            },
+            "scoreUnit" : "ms/op",
+            "rawData" : [
+                [
+                    143.5585,
+                    66.240875,
+                    52.899375,
+                    52.041917,
+                    50.0365,
+                    49.238,
+                    48.804875,
+                    51.826917,
+                    50.57725,
+                    58.325792
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.37",
+        "benchmark" : "com.fms.geo.bench.BuildBenchmark.build",
+        "mode" : "ss",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/Users/user/Library/Java/JavaVirtualMachines/temurin-21.0.12.1/Contents/Home/bin/java",
+        "jvmArgs" : [
+            "-Xms4g",
+            "-Xmx4g",
+            "-Dgeo.data.dir=/Users/user/Documents/GitHub/fms-mobility/data/geo"
+        ],
+        "jdkVersion" : "21.0.12.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "21.0.12.1+1-LTS",
+        "warmupIterations" : 0,
+        "warmupTime" : "single-shot",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 10,
+        "measurementTime" : "single-shot",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "target" : "korea-strtree"
+        },
+        "primaryMetric" : {
+            "score" : 20.7661959,
+            "scoreError" : 15.004783739364097,
+            "scoreConfidence" : [
+                5.761412160635903,
+                35.7709796393641
+            ],
+            "scorePercentiles" : {
+                "0.0" : 13.913625,
+                "50.0" : 16.6867505,
+                "90.0" : 44.82568750000001,
+                "95.0" : 46.966,
+                "99.0" : 46.966,
+                "99.9" : 46.966,
+                "99.99" : 46.966,
+                "99.999" : 46.966,
+                "99.9999" : 46.966,
+                "100.0" : 46.966
+            },
+            "scoreUnit" : "ms/op",
+            "rawData" : [
+                [
+                    46.966,
+                    25.562875,
+                    21.57125,
+                    20.853333,
+                    16.119459,
+                    15.695,
+                    15.104667,
+                    14.621708,
+                    17.254042,
+                    13.913625
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.37",
+        "benchmark" : "com.fms.geo.bench.BuildBenchmark.build",
+        "mode" : "ss",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/Users/user/Library/Java/JavaVirtualMachines/temurin-21.0.12.1/Contents/Home/bin/java",
+        "jvmArgs" : [
+            "-Xms4g",
+            "-Xmx4g",
+            "-Dgeo.data.dir=/Users/user/Documents/GitHub/fms-mobility/data/geo"
+        ],
+        "jdkVersion" : "21.0.12.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "21.0.12.1+1-LTS",
+        "warmupIterations" : 0,
+        "warmupTime" : "single-shot",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 10,
+        "measurementTime" : "single-shot",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "target" : "korea-h3-10"
+        },
+        "primaryMetric" : {
+            "score" : 6049.0200665,
+            "scoreError" : 94.91058128285653,
+            "scoreConfidence" : [
+                5954.109485217144,
+                6143.930647782857
+            ],
+            "scorePercentiles" : {
+                "0.0" : 6015.749208,
+                "50.0" : 6031.2370625,
+                "90.0" : 6207.6778044,
+                "95.0" : 6226.128292,
+                "99.0" : 6226.128292,
+                "99.9" : 6226.128292,
+                "99.99" : 6226.128292,
+                "99.999" : 6226.128292,
+                "99.9999" : 6226.128292,
+                "100.0" : 6226.128292
+            },
+            "scoreUnit" : "ms/op",
+            "rawData" : [
+                [
+                    6226.128292,
+                    6032.341833,
+                    6036.474,
+                    6018.254166,
+                    6037.833625,
+                    6026.441458,
+                    6015.749208,
+                    6030.132292,
+                    6025.222375,
+                    6041.623416
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.37",
+        "benchmark" : "com.fms.geo.bench.BuildBenchmark.build",
+        "mode" : "ss",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/Users/user/Library/Java/JavaVirtualMachines/temurin-21.0.12.1/Contents/Home/bin/java",
+        "jvmArgs" : [
+            "-Xms4g",
+            "-Xmx4g",
+            "-Dgeo.data.dir=/Users/user/Documents/GitHub/fms-mobility/data/geo"
+        ],
+        "jdkVersion" : "21.0.12.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "21.0.12.1+1-LTS",
+        "warmupIterations" : 0,
+        "warmupTime" : "single-shot",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 10,
+        "measurementTime" : "single-shot",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "target" : "korea-h3-11"
+        },
+        "primaryMetric" : {
+            "score" : 7592.4036626,
+            "scoreError" : 146.3243051401193,
+            "scoreConfidence" : [
+                7446.07935745988,
+                7738.727967740119
+            ],
+            "scorePercentiles" : {
+                "0.0" : 7533.351459,
+                "50.0" : 7557.447271,
+                "90.0" : 7828.1168545,
+                "95.0" : 7846.476167,
+                "99.0" : 7846.476167,
+                "99.9" : 7846.476167,
+                "99.99" : 7846.476167,
+                "99.999" : 7846.476167,
+                "99.9999" : 7846.476167,
+                "100.0" : 7846.476167
+            },
+            "scoreUnit" : "ms/op",
+            "rawData" : [
+                [
+                    7846.476167,
+                    7555.2135,
+                    7534.397083,
+                    7559.681042,
+                    7542.290833,
+                    7572.53775,
+                    7533.351459,
+                    7570.606584,
+                    7546.599166,
+                    7662.883042
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.37",
+        "benchmark" : "com.fms.geo.bench.BuildBenchmark.build",
+        "mode" : "ss",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/Users/user/Library/Java/JavaVirtualMachines/temurin-21.0.12.1/Contents/Home/bin/java",
+        "jvmArgs" : [
+            "-Xms4g",
+            "-Xmx4g",
+            "-Dgeo.data.dir=/Users/user/Documents/GitHub/fms-mobility/data/geo"
+        ],
+        "jdkVersion" : "21.0.12.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "21.0.12.1+1-LTS",
+        "warmupIterations" : 0,
+        "warmupTime" : "single-shot",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 10,
+        "measurementTime" : "single-shot",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "target" : "korea-h3-12"
+        },
+        "primaryMetric" : {
+            "score" : 10558.5113,
+            "scoreError" : 97.47180831760875,
+            "scoreConfidence" : [
+                10461.039491682392,
+                10655.983108317609
+            ],
+            "scorePercentiles" : {
+                "0.0" : 10516.709542,
+                "50.0" : 10539.632207999999,
+                "90.0" : 10720.1796292,
+                "95.0" : 10736.075375,
+                "99.0" : 10736.075375,
+                "99.9" : 10736.075375,
+                "99.99" : 10736.075375,
+                "99.999" : 10736.075375,
+                "99.9999" : 10736.075375,
+                "100.0" : 10736.075375
+            },
+            "scoreUnit" : "ms/op",
+            "rawData" : [
+                [
+                    10736.075375,
+                    10542.958166,
+                    10535.121,
+                    10544.865625,
+                    10522.982625,
+                    10529.9285,
+                    10543.048,
+                    10536.30625,
+                    10577.117917,
+                    10516.709542
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.37",
+        "benchmark" : "com.fms.geo.bench.BuildBenchmark.build",
+        "mode" : "ss",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/Users/user/Library/Java/JavaVirtualMachines/temurin-21.0.12.1/Contents/Home/bin/java",
+        "jvmArgs" : [
+            "-Xms4g",
+            "-Xmx4g",
+            "-Dgeo.data.dir=/Users/user/Documents/GitHub/fms-mobility/data/geo"
+        ],
+        "jdkVersion" : "21.0.12.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "21.0.12.1+1-LTS",
+        "warmupIterations" : 0,
+        "warmupTime" : "single-shot",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 10,
+        "measurementTime" : "single-shot",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "target" : "korea-postgis"
+        },
+        "primaryMetric" : {
+            "score" : 467.4811082000001,
+            "scoreError" : 54.0261014270362,
+            "scoreConfidence" : [
+                413.4550067729639,
+                521.5072096270363
+            ],
+            "scorePercentiles" : {
+                "0.0" : 444.736416,
+                "50.0" : 456.5639165,
+                "90.0" : 557.7558044,
+                "95.0" : 567.641792,
+                "99.0" : 567.641792,
+                "99.9" : 567.641792,
+                "99.99" : 567.641792,
+                "99.999" : 567.641792,
+                "99.9999" : 567.641792,
+                "100.0" : 567.641792
+            },
+            "scoreUnit" : "ms/op",
+            "rawData" : [
+                [
+                    567.641792,
+                    456.643625,
+                    456.484208,
+                    454.767,
+                    444.736416,
+                    454.458791,
+                    451.675292,
+                    461.325792,
+                    468.781916,
+                    458.29625
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    }
+]
+
+

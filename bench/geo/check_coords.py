@@ -3,6 +3,8 @@
 
   python3 bench/geo/check_coords.py geojson [data/geo/seoul-parking.geojson]
       GeoJSON 좌표(json → float)와 geo.parking_lot.geom(서울)의 WKB double을 꼭짓점마다 비교
+  python3 bench/geo/check_coords.py geojson-all data/geo/korea-parking.geojson
+      위와 같고, geo.parking_lot 전체(전국)와 비교
   python3 bench/geo/check_coords.py csv [data/geo/queries.csv]
       queries.csv의 lon·lat 문자열(float)과 geo.query_point.geom의 WKB double을 비교.
       문자열이 Python repr(float(문자열))과 같은지도 센다
@@ -49,9 +51,9 @@ def coords(b):
     return rings
 
 
-def check_geojson(path):
+def check_geojson(path, where="WHERE in_seoul"):
     pg = {int(i): coords(bytes.fromhex(h)) for i, h in
-          query("SELECT id, encode(ST_AsBinary(geom, 'NDR'), 'hex') FROM geo.parking_lot WHERE in_seoul ORDER BY id")}
+          query(f"SELECT id, encode(ST_AsBinary(geom, 'NDR'), 'hex') FROM geo.parking_lot {where} ORDER BY id")}
     gj = json.load(open(path))
     total = diff = shape = 0
     diff_ids = set()
@@ -98,6 +100,8 @@ if __name__ == "__main__":
     mode = sys.argv[1]
     if mode == "geojson":
         ok = check_geojson(sys.argv[2] if len(sys.argv) > 2 else "data/geo/seoul-parking.geojson")
+    elif mode == "geojson-all":
+        ok = check_geojson(sys.argv[2] if len(sys.argv) > 2 else "data/geo/korea-parking.geojson", where="")
     elif mode == "csv":
         ok = check_csv(sys.argv[2] if len(sys.argv) > 2 else "data/geo/queries.csv")
     else:
