@@ -1,13 +1,15 @@
 # 4단계 공간 인덱스 정확도: BruteForce·STRtree·H3와 PostGIS 정답
 
-`GeofenceIndex` 구현체(BruteForce, STRtree, H3)를 질의 점 94,300개에 돌려, 점마다 결과를 PostGIS 정답(`answers-4326.csv`, `ST_Covers`)과 비교했다.
+`GeofenceIndex` 구현체(BruteForce, STRtree, H3, PostGIS)를 질의 점 94,300개에 돌려, 점마다 결과를 PostGIS 정답(`answers-4326.csv`, `ST_Covers`)과 비교했다.
 H3는 셀 고르는 기준 두 가지(CENTER, OVERLAPPING)와 해상도 10·11·12를 비교했다.
 STRtree는 한 군데씩 일부러 깨뜨려 어떤 테스트가 잡는지 봤다. 관찰만 적는다.
 주차장·질의 점·정답은 [geo-data.md](geo-data.md), [geo-queries.md](geo-queries.md)와 같다.
 
 ## 조건
 
-- 코드: 브랜치 `feat/geo-h3-index`, HEAD `e46ea54` (feat(geo): H3 공간 인덱스 (h3-java 4.6.0)). 실험 전 작업 트리에 변경 없음
+- 코드
+  - BruteForce·STRtree·H3 (1~4절): 브랜치 `feat/geo-h3-index`, HEAD `e46ea54` (feat(geo): H3 공간 인덱스 (h3-java 4.6.0)). 실험 전 작업 트리에 변경 없음
+  - PostGIS (1절 PostGIS 행, 5절): 브랜치 `feat/geo-postgis-index`, HEAD `c82c17a` (feat(geo): PostGIS + GiST 공간 인덱스). 실행 전 작업 트리에 변경 없음
 - 입력 (`data/geo/`, git 제외)
 
   | 파일                    | 내용                     | sha256                                                             |
@@ -20,7 +22,7 @@ STRtree는 한 군데씩 일부러 깨뜨려 어떤 테스트가 잡는지 봤�
 - 라이브러리 (`./gradlew :common:dependencies --configuration runtimeClasspath`)
   - JTS: `org.locationtech.jts:jts-core:1.20.0`
   - h3-java: `com.uber:h3:4.6.0`. jar 안의 `darwin-arm64/libh3-java.dylib`을 쓴다
-- Java·빌드å
+- Java·빌드
   - Java: OpenJDK 21.0.12.1 (Temurin-21.0.12.1+1)
   - Gradle: 8.14.3
   - OS: Mac OS X 26.4.1 aarch64
@@ -34,11 +36,28 @@ STRtree는 한 군데씩 일부러 깨뜨려 어떤 테스트가 잡는지 봤�
     - OVERLAPPING = `containment_overlapping`
     - CENTER = `containment_center`
   - 질의할 때: `latLngToCell(lat, lon, res)`로 셀을 하나 찾고, 그 셀의 후보마다 `PreparedGeometry.covers`로 판정한다
+- PostGIS 구현([PostgisGeofenceIndex.java](../../geo-bench/src/main/java/com/fms/geo/PostgisGeofenceIndex.java))
+  - 만들 때 `load(dataSource, table, geofences)`가 다음 순서로 한다
+    1. 테이블을 지우고 다시 만든다: `id text PRIMARY KEY, geom geometry(Geometry, 4326)`
+    2. JTS `WKBWriter(2)`로 만든 WKB를 `ST_GeomFromWKB(?, 4326)`로 batch INSERT 한다
+    3. `CREATE INDEX … USING GIST (geom)`, `ANALYZE`
+  - 테스트 테이블: 정답 대조는 `geo_test.answer`, 계약 테스트는 `geo_test.contract`
+  - 질의: `SELECT id::text FROM <table> WHERE ST_Covers(geom, ST_SetSRID(ST_MakePoint(?, ?), 4326))`. 매개변수는 (경도, 위도)
+  - 정렬: SQL `ORDER BY` 없이 Java에서 `result.sort(null)` (String 순), `List.copyOf`
+- PostGIS 테스트 접속 ([PostgisTestDb.java](../../geo-bench/src/test/java/com/fms/geo/PostgisTestDb.java))
+  - HikariCP 5.1.0, `maximumPoolSize` 4, `connectionTimeout` 2,000ms
+  - JDBC: `jdbc:postgresql://localhost:5440/fms`, pgJDBC 42.7.4
+  - DB: docker compose `fms-postgres` (`postgis/postgis:16-3.4`, amd64 이미지를 arm64 호스트에서 실행). 컨테이너 5432 → 호스트 5440
+  - `PostgreSQL 16.4 (Debian 16.4-1.pgdg110+2) on x86_64-pc-linux-gnu`
+  - `POSTGIS="3.4.3 e365945" GEOS="3.9.0-CAPI-1.16.2" PROJ="7.2.1"`
+  - 연결이 안 되면 두 테스트 클래스는 `assumeTrue`로 건너뛴다. 이번 실행에서는 연결됐고 건너뛴 테스트는 0개
 - 명령
   - 테스트: `./gradlew :common:test :geo-bench:test --rerun-tasks`
     - 정답 대조: `BruteForceAnswerTest`, `StrTreeAnswerTest`, `H3AnswerTest`
     - 계약: `*GeofenceIndexTest`
     - `H3AnswerTest`·`H3GeofenceIndexTest`는 res 11 OVERLAPPING만 쓴다
+  - PostGIS 테스트: `./gradlew :geo-bench:test --tests "*PostgisGeofenceIndexTest" --tests "*PostgisAnswerTest" --rerun-tasks`
+  - GiST 실행 계획(5절): `docker exec -i fms-postgres psql -U root -d fms -P pager=off -X`에 SQL을 넣었다
   - 깨 보기(실험마다):
     - `./gradlew :geo-bench:test --tests "*StrTreeAnswerTest" --rerun-tasks`
     - `./gradlew :common:test --tests "*StrTreeGeofenceIndexTest" --rerun-tasks`
@@ -72,12 +91,17 @@ kind별 일치 수 / 전체 (점 기준, 정답 집합 = 결과 집합)
 | H3 res 10 OVERLAPPING | 50,000 / 50,000 | 20,000 / 20,000 | 20,000 / 20,000 | 2,000 / 2,000 | 300 / 300 | 2,000 / 2,000 | 100.0%      |
 | H3 res 11 OVERLAPPING | 50,000 / 50,000 | 20,000 / 20,000 | 20,000 / 20,000 | 2,000 / 2,000 | 300 / 300 | 2,000 / 2,000 | 100.0%      |
 | H3 res 12 OVERLAPPING | 50,000 / 50,000 | 20,000 / 20,000 | 20,000 / 20,000 | 2,000 / 2,000 | 300 / 300 | 2,000 / 2,000 | 100.0%      |
+| PostGIS + GiST        | 50,000 / 50,000 | 20,000 / 20,000 | 20,000 / 20,000 | 2,000 / 2,000 | 300 / 300 | 2,000 / 2,000 | 100.0%      |
 
-- 5개 구현 모두 "정답에만 있는 id", "결과에만 있는 id", String 순이 아닌 결과가 0이다
+- BruteForce·STRtree·H3 5개 행은 비교 프로그램으로 셌다. "정답에만 있는 id", "결과에만 있는 id", String 순이 아닌 결과가 모두 0이다
+- PostGIS 행은 `PostgisAnswerTest` 로그 값이다(비교 프로그램으로는 돌리지 않았다)
+  - edge: 정답과 다른 주차장 {정답에만 0, 결과에만 0}, 경계까지 최대 0.00m
+  - `결과는_id_String_순이고_중복이_없다` 통과
 - 테스트로 확인한 것
   - BruteForce·STRtree·H3 res 11: `*AnswerTest` 8개씩 모두 통과
   - 계약 테스트: BruteForce·STRtree·H3 res 11에서 12개씩 모두 통과
-  - 전체 결과: common·geo-bench 110개, 실패 0
+  - 전체 결과: common·geo-bench 110개, 실패 0 (`feat/geo-h3-index`)
+  - PostGIS: `PostgisAnswerTest` 8 / 8 통과, 계약 테스트 `PostgisGeofenceIndexTest` 12 / 12 통과, 건너뜀 0 (2회 실행 모두)
 - res 10·12 대조는 비교 프로그램으로만 했다
 
 H3 OVERLAPPING 셀 통계
@@ -99,8 +123,12 @@ H3 OVERLAPPING 셀 통계
 | H3 res 10 OVERLAPPING | –                                 | –                 | 764 / 57      |
 | H3 res 11 OVERLAPPING | 899 / 60                          | 959 / 49          | 738 / 42      |
 | H3 res 12 OVERLAPPING | –                                 | –                 | 973 / 46      |
+| PostGIS + GiST        | 243 / 10,540                      | 233 / 10,903      | –             |
 
 - 1회차: 실험 전, 2회차: 깨 보기 실험 4개와 복원이 끝난 뒤. 둘 다 위 테스트 명령으로 돌렸다
+- PostGIS 1회차: 5절 실행 계획을 보기 전, 2회차: 5절이 끝나고 GiST를 복원한 뒤. 둘 다 PostGIS 테스트 명령으로 돌렸다
+  - 만들기 = `load()` 전체(테이블 생성, 4,554행 INSERT, GiST, ANALYZE)
+  - 질의 = 94,300점을 한 점씩 `containing` 호출(점마다 풀에서 연결을 받아 PreparedStatement 실행)
 - 비교 프로그램은 한 JVM에서 위 표 순서대로, 이어서 CENTER 10·11·12를 한 번씩 돌렸다
 - 테스트 로그에 res 10·12는 없다(`H3AnswerTest`는 res 11만)
 
@@ -245,6 +273,75 @@ kind별 일치 수 / 전체
 - 복원한 원본으로 `./gradlew :common:test :geo-bench:test --rerun-tasks`: 110개, 실패 0
 - 이 문서를 쓴 뒤 `git status --short`: `?? bench/results/geo-index-correctness.md` 한 줄
 - `/tmp`의 일회용 파일(백업, 비교 프로그램, 계약 러너, 로그)은 지웠다
+
+### 5. GiST 실행 계획
+
+조건
+
+- 테이블: `geo.parking_lot` (전국 47,305행, `id integer`, 2,468 페이지, 19 MB). `geo_test.answer`(서울 4,554행)가 아니다
+- GiST: `parking_lot_geom_gist` = `CREATE INDEX parking_lot_geom_gist ON geo.parking_lot USING gist (geom)` (238 페이지, 1,904 kB)
+- 질의 점: 50002 (inside, lon 126.85232091436531, lat 37.50394877970413, 정답 [619])
+  - `SELECT id::text …`를 그대로 실행한 결과도 `619` 한 행이다
+- SQL: PostGIS 구현과 같은 꼴이고, 매개변수 대신 리터럴을 넣었다
+
+  ```sql
+  EXPLAIN (ANALYZE, BUFFERS)
+  SELECT id::text FROM geo.parking_lot
+  WHERE ST_Covers(geom, ST_SetSRID(ST_MakePoint(126.85232091436531, 37.50394877970413), 4326));
+  ```
+
+  - 계획에 상수로 나타난 점: `'0101000020E61000005539056D8CB65F401CD8C36481C04240'::geometry` (아래 표에서는 `점`)
+
+- 설정 (실행 전 `current_setting`)
+  - `jit` on, `jit_above_cost` 100,000, `jit_inline_above_cost` 500,000, `jit_optimize_above_cost` 500,000
+  - `max_parallel_workers_per_gather` 2, `shared_buffers` 128MB
+- 순서 (시각은 KST, 2026-12-30). 조건마다 `docker exec … psql` 세션을 하나씩 새로 열었다
+  1. 15:39:43 GiST 있음: 한 세션에서 3회 연속
+  2. 15:39:44 `DROP INDEX geo.parking_lot_geom_gist`. 뒤에 `pg_indexes`에는 `parking_lot_pkey`만 남았다
+  3. 15:39:44 GiST 없음: 한 세션에서 3회 연속
+  4. 15:39:44 GiST 없음, `SET jit = off` (`SHOW jit` → off): 새 세션에서 1회
+  5. 15:39:45 `psql < bench/geo/gist.sql`로 복원 (`CREATE INDEX parking_lot_geom_gist …`, `ANALYZE geo.parking_lot`)
+- 이 테이블의 `last_analyze`
+  - 실행 전: 2026-12-30 05:06:43 UTC
+  - 복원 뒤: 06:39:45 UTC (gist.sql의 ANALYZE)
+
+계획 모양 (같은 조건의 회차끼리 같았다)
+
+| 조건               | 계획 노드                                                                     | 비용 추정 (최상위)           | Index Cond  | Filter                | Rows Removed by Filter              |
+| ------------------ | ----------------------------------------------------------------------------- | ---------------------------- | ----------- | --------------------- | ----------------------------------- |
+| GiST 있음          | `Index Scan using parking_lot_geom_gist on parking_lot`                       | 0.28..20.80, rows=1          | `geom ~ 점` | `st_covers(geom, 점)` | (줄 없음)                           |
+| GiST 없음          | `Gather` (Workers Planned 1, Launched 1) → `Parallel Seq Scan on parking_lot` | 1,000.00..351,577.25, rows=1 | –           | `st_covers(geom, 점)` | 23,652 (Parallel Seq Scan, loops=2) |
+| GiST 없음, jit off | 위와 같다                                                                     | 1,000.00..351,577.25, rows=1 | –           | `st_covers(geom, 점)` | 23,652 (loops=2)                    |
+
+- Parallel Seq Scan의 비용 추정: 0.00..350,577.15, rows=1
+- 세 조건 모두 최상위 노드 actual rows=1
+
+회차별 값 (ms)
+
+| 조건               | 회  | Planning Time | Execution Time | 최상위 actual time | Parallel Seq Scan actual time | JIT  | JIT Generation / Inlining / Optimization / Emission / Total | 실행 Buffers    | 계획 Buffers   |
+| ------------------ | --- | ------------- | -------------- | ------------------ | ----------------------------- | ---- | ----------------------------------------------------------- | --------------- | -------------- |
+| GiST 있음          | 1   | 11.949        | 1.371          | 1.235..1.236       | –                             | 없음 | –                                                           | shared hit=27   | shared hit=148 |
+| GiST 있음          | 2   | 0.068         | 0.031          | 0.025..0.025       | –                             | 없음 | –                                                           | shared hit=3    | (줄 없음)      |
+| GiST 있음          | 3   | 0.063         | 0.031          | 0.026..0.026       | –                             | 없음 | –                                                           | shared hit=3    | (줄 없음)      |
+| GiST 없음          | 1   | 18.198        | 297.040        | 110.862..215.239   | 105.864..110.555              | 사용 | 11.064 / 0.000 / 20.024 / 189.729 / 220.817                 | shared hit=2468 | shared hit=156 |
+| GiST 없음          | 2   | 0.103         | 108.874        | 2.472..108.653     | 1.248..3.861                  | 사용 | 5.381 / 0.000 / 0.147 / 2.031 / 7.559                       | shared hit=2468 | (줄 없음)      |
+| GiST 없음          | 3   | 0.114         | 109.254        | 2.243..109.007     | 1.133..3.731                  | 사용 | 5.496 / 0.000 / 0.150 / 1.790 / 7.437                       | shared hit=2468 | (줄 없음)      |
+| GiST 없음, jit off | 1   | 17.821        | 28.852         | 2.753..28.049      | 0.578..3.612                  | 끔   | –                                                           | shared hit=2468 | shared hit=154 |
+
+- "JIT 없음"은 계획 출력에 `JIT:` 부분이 없다는 뜻이다
+- JIT를 쓴 3회는 모두 `Functions: 8`, `Options: Inlining false, Optimization false, Expressions true, Deforming true`
+- 7회 모두 `shared read`가 출력에 없다 (읽기는 모두 shared hit)
+- "계획 Buffers (줄 없음)": 그 회차 출력에 `Planning:` / `Buffers:` 줄이 없다
+- 실행 Buffers의 shared hit=2468은 `geo.parking_lot`의 페이지 수(2,468)와 같다
+
+끝난 뒤 확인
+
+- `pg_indexes` (schema geo, table parking_lot): `parking_lot_geom_gist` (`CREATE INDEX parking_lot_geom_gist ON geo.parking_lot USING gist (geom)`), `parking_lot_pkey`
+  - 실행 전 목록과 같다
+- GiST 크기: 1,904 kB (실행 전과 같다)
+- 복원 뒤 PostGIS 테스트 2회차: `PostgisAnswerTest` 8 / 8, `PostgisGeofenceIndexTest` 12 / 12 통과
+- `src/main` 변경 없음. 이 문서를 고친 뒤 `git status --short`: ` M bench/results/geo-index-correctness.md` 한 줄
+- `/tmp`의 일회용 파일(테스트 로그, 실행 계획 출력)은 지웠다
 
 ## 해석
 
