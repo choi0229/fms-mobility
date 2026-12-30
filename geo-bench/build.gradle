@@ -6,7 +6,8 @@ plugins {
 dependencies {
     implementation project(':common')
     implementation 'com.fasterxml.jackson.core:jackson-databind'   // GeoJSON 로더 (버전은 Boot BOM)
-
+    implementation 'org.postgresql:postgresql:42.7.4'
+    testImplementation 'com.zaxxer:HikariCP:5.1.0'
     testImplementation testFixtures(project(':common'))             // GeofenceIndexContractTest, GeofenceFixtures
     testImplementation 'org.junit.jupiter:junit-jupiter-params'
 }
