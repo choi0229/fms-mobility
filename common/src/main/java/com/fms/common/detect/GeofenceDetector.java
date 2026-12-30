@@ -35,16 +35,15 @@ public class GeofenceDetector {
         }
 
         Set<String> before = current.insideGeofenceIds();
-        Set<String> now = index.containing(point.lat(), point.lon());
+        List<String> now = index.containing(point.lat(), point.lon());
 
         List<TripEvent> events = new ArrayList<>();
         before.stream()
                 .filter(id -> !now.contains(id))
                 .sorted()
                 .forEach(id -> events.add(new TripEvent(current.vehicleId(), TripEventType.GEOFENCE_EXIT, point.recordedAt(), id)));
-        now.stream()
+        now.stream()                                  // 인덱스가 id 순으로 준다
                 .filter(id -> !before.contains(id))
-                .sorted()
                 .forEach(id -> events.add(new TripEvent(current.vehicleId(), TripEventType.GEOFENCE_ENTER, point.recordedAt(), id)));
         return events;
     }
