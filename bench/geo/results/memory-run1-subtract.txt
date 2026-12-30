@@ -1,0 +1,35 @@
+# WARNING: Unable to attach Serviceability Agent. You can try again with escalated privileges. Two options: a) use -Djol.tryWithSudo=true to try with sudo; b) echo 0 | sudo tee /proc/sys/kernel/yama/ptrace_scope
+[memory] # VM mode: 64 bits
+[memory]   # Compressed references (oops): 3-bit shift
+[memory]   # Compressed class pointers: 3-bit shift
+[memory]   # WARNING | Compressed references base/shifts are guessed by the experiment!
+[memory]   # WARNING | Therefore, computed addresses are just guesses, and ARE NOT RELIABLE.
+[memory]   # WARNING | Make sure to attach Serviceability Agent to get the reliable addresses.
+[memory]   # Object alignment: 8 bytes
+[memory]   #                       ref, bool, byte, char, shrt,  int,  flt,  lng,  dbl
+[memory]   # Field sizes:            4,    1,    1,    2,    2,    4,    4,    8,    8
+[memory]   # Array element sizes:    4,    1,    1,    2,    2,    4,    4,    8,    8
+[memory]   # Array base offsets:    16,   16,   16,   16,   16,   16,   16,   16,   16
+[memory]   
+[memory] seoul 입력 List<Geofence> 4554개: 2,651,392 바이트, 객체 78,800
+[memory] seoul-bruteforce 만든 직후: 인덱스 2,651,472 바이트(객체 78,803), 인덱스 - 입력 80 바이트(객체 3)
+[memory] seoul-bruteforce 질의 뒤: 인덱스 3,311,136 바이트(객체 92,546), 인덱스 - 입력 3,311,056 바이트(객체 92,542)
+[memory] seoul-strtree 만든 직후: 인덱스 4,193,384 바이트(객체 116,861), 인덱스 - 입력 4,193,304 바이트(객체 116,857)
+[memory] seoul-strtree 질의 뒤: 인덱스 7,403,736 바이트(객체 218,874), 인덱스 - 입력 7,403,656 바이트(객체 218,870)
+[memory] seoul-h3-10 만든 직후: 인덱스 3,871,520 바이트(객체 112,851), 인덱스 - 입력 1,363,384 바이트(객체 39,121), cellCount 5,225, maxCandidatesPerCell 18
+[memory] seoul-h3-10 질의 뒤: 인덱스 7,741,072 바이트(객체 228,598), 인덱스 - 입력 4,573,704 바이트(객체 141,134), cellCount 5,225, maxCandidatesPerCell 18
+[memory] seoul-h3-11 만든 직후: 인덱스 5,114,192 바이트(객체 146,523), 인덱스 - 입력 2,606,056 바이트(객체 72,793), cellCount 13,643, maxCandidatesPerCell 12
+[memory] seoul-h3-11 질의 뒤: 인덱스 8,983,744 바이트(객체 262,270), 인덱스 - 입력 5,816,376 바이트(객체 174,806), cellCount 13,643, maxCandidatesPerCell 12
+[memory] seoul-h3-12 만든 직후: 인덱스 9,743,440 바이트(객체 278,823), 인덱스 - 입력 7,235,304 바이트(객체 205,093), cellCount 46,718, maxCandidatesPerCell 6
+[memory] seoul-h3-12 질의 뒤: 인덱스 13,612,992 바이트(객체 394,570), 인덱스 - 입력 10,445,624 바이트(객체 307,106), cellCount 46,718, maxCandidatesPerCell 6
+[memory] korea 입력 List<Geofence> 47305개: 28,877,160 바이트, 객체 848,542
+[memory] korea-bruteforce 만든 직후: 인덱스 28,877,240 바이트(객체 848,545), 인덱스 - 입력 80 바이트(객체 3)
+[memory] korea-bruteforce 질의 뒤: 인덱스 35,702,744 바이트(객체 990,743), 인덱스 - 입력 80 바이트(객체 3)
+[memory] korea-strtree 만든 직후: 인덱스 44,887,072 바이트(객체 1,243,913), 인덱스 - 입력 10,644,776 바이트(객체 305,019)
+[memory] korea-strtree 질의 뒤: 인덱스 48,097,424 바이트(객체 1,345,926), 인덱스 - 입력 13,855,128 바이트(객체 407,032)
+[memory] korea-h3-10 만든 직후: 인덱스 44,080,592 바이트(객체 1,271,338), 인덱스 - 입력 16,663,368 바이트(객체 474,633), cellCount 71,352, maxCandidatesPerCell 20
+[memory] korea-h3-10 질의 뒤: 인덱스 47,950,576 바이트(객체 1,387,094), 인덱스 - 입력 19,873,688 바이트(객체 576,646), cellCount 71,352, maxCandidatesPerCell 20
+[memory] korea-h3-11 만든 직후: 인덱스 62,757,872 바이트(객체 1,774,450), 인덱스 - 입력 35,340,648 바이트(객체 977,745), cellCount 197,130, maxCandidatesPerCell 12
+[memory] korea-h3-11 질의 뒤: 인덱스 66,627,424 바이트(객체 1,890,197), 인덱스 - 입력 38,550,968 바이트(객체 1,079,758), cellCount 197,130, maxCandidatesPerCell 12
+[memory] korea-h3-12 만든 직후: 인덱스 137,225,728 바이트(객체 3,902,698), 인덱스 - 입력 109,808,504 바이트(객체 3,105,993), cellCount 729,192, maxCandidatesPerCell 6
+[memory] korea-h3-12 질의 뒤: 인덱스 141,095,280 바이트(객체 4,018,445), 인덱스 - 입력 113,018,824 바이트(객체 3,208,006), cellCount 729,192, maxCandidatesPerCell 6

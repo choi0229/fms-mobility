@@ -1,0 +1,24 @@
+   relname   | total_bytes |  total  | table_bytes | table_only |                                   indexes                                   | rows  
+-------------+-------------+---------+-------------+------------+-----------------------------------------------------------------------------+-------
+ bench_seoul |     1327104 | 1296 kB |      917504 | 896 kB     | bench_seoul_geom_idx 188416 (184 kB), bench_seoul_pkey 180224 (176 kB)      |  4554
+ parking_lot |    23306240 | 22 MB   |    20217856 | 19 MB      | parking_lot_geom_gist 1949696 (1904 kB), parking_lot_pkey 1081344 (1056 kB) | 47305
+(2 rows)
+
+   attname    |         format_type         
+--------------+-----------------------------
+ id           | integer
+ osm_type     | text
+ osm_id       | bigint
+ name         | text
+ parking      | text
+ access       | text
+ geom         | geometry(MultiPolygon,4326)
+ geom_5179    | geometry(MultiPolygon,5179)
+ area_m2      | double precision
+ vertex_count | integer
+ gu           | text
+ in_seoul     | boolean
+ id           | text
+ geom         | geometry(Geometry,4326)
+(14 rows)
+
