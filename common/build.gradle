@@ -8,6 +8,8 @@ plugins {
 dependencies {
     api 'org.locationtech.jts:jts-core:1.20.0'
 
+    implementation 'com.uber:h3:4.6.0'
+
     testFixturesApi 'org.junit.jupiter:junit-jupiter'
     testFixturesApi 'org.assertj:assertj-core'
 }
