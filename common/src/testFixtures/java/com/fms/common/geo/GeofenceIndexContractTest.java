@@ -6,6 +6,8 @@ import org.locationtech.jts.geom.Polygon;
 
 import java.util.List;
 
+import static com.fms.common.geo.GeofenceFixtures.diamond;
+import static com.fms.common.geo.GeofenceFixtures.lShape;
 import static com.fms.common.geo.GeofenceFixtures.multi;
 import static com.fms.common.geo.GeofenceFixtures.square;
 import static com.fms.common.geo.GeofenceFixtures.squarePolygon;
@@ -29,12 +31,18 @@ public abstract class GeofenceIndexContractTest {
 
     @Test
     void 겹친_주차장은_모두_id_순으로_돌려준다() {
-        // 넣은 순서(b, a)와 상관없이 id 순
+        // 정렬을 빼면 결과가 넣은 순서나 위치 순서를 따른다. 둘 다 id 순과 다르게 만든다
+        //   넣은 순서: id 역순 e, d, c, b, a
+        //   위치(경도·위도 모두) 작은 쪽부터: c, a, e, b, d   (STRtree는 만들 때 위치로 정렬한다)
+        double step = HALF / 10;
         GeofenceIndex index = create(List.of(
-                square("b", LAT + 0.0005, LON + 0.0005, HALF),
-                square("a", LAT, LON, HALF)));
+                square("e", LAT + 2 * step, LON + 2 * step, HALF),
+                square("d", LAT + 4 * step, LON + 4 * step, HALF),
+                square("c", LAT, LON, HALF),
+                square("b", LAT + 3 * step, LON + 3 * step, HALF),
+                square("a", LAT + step, LON + step, HALF)));
 
-        assertThat(index.containing(LAT + 0.0003, LON + 0.0003)).containsExactly("a", "b");
+        assertThat(index.containing(LAT + 2 * step, LON + 2 * step)).containsExactly("a", "b", "c", "d", "e");
     }
 
     @Test
@@ -73,6 +81,31 @@ public abstract class GeofenceIndexContractTest {
 
         assertThat(index.containing(LAT + 0.1, LON)).isEmpty();
         assertThat(index.containing(LAT + HALF * 1.5, LON)).as("bbox 바로 밖").isEmpty();
+    }
+
+    @Test
+    void bbox_안이어도_45도_기운_사각형_밖이면_덮지_않는다() {
+        // 마름모의 bbox는 중심 ± HALF 정사각형. 모서리 쪽 (±0.8, ±0.8)은 bbox 안, 마름모 밖(|x| + |y| = 1.6 > 1)
+        GeofenceIndex index = create(List.of(diamond("d", LAT, LON, HALF)));
+        double off = HALF * 0.8;
+
+        assertThat(index.containing(LAT, LON)).as("가운데").containsExactly("d");
+        assertThat(index.containing(LAT + off, LON + off)).as("오른쪽 위 모서리 쪽").isEmpty();
+        assertThat(index.containing(LAT + off, LON - off)).as("왼쪽 위 모서리 쪽").isEmpty();
+        assertThat(index.containing(LAT - off, LON + off)).as("오른쪽 아래 모서리 쪽").isEmpty();
+        assertThat(index.containing(LAT - off, LON - off)).as("왼쪽 아래 모서리 쪽").isEmpty();
+    }
+
+    @Test
+    void bbox_안이어도_L자의_빈_곳이면_덮지_않는다() {
+        // L자의 bbox는 중심 ± HALF 정사각형. 오른쪽 위 4분의 1이 비어 있다
+        GeofenceIndex index = create(List.of(lShape("l", LAT, LON, HALF)));
+        double half = HALF / 2;
+
+        assertThat(index.containing(LAT + half, LON + half)).as("빈 곳 (오른쪽 위)").isEmpty();
+        assertThat(index.containing(LAT - half, LON + half)).as("오른쪽 아래 팔").containsExactly("l");
+        assertThat(index.containing(LAT + half, LON - half)).as("왼쪽 위 팔").containsExactly("l");
+        assertThat(index.containing(LAT, LON)).as("오목한 꼭짓점").containsExactly("l");
     }
 
     @Test

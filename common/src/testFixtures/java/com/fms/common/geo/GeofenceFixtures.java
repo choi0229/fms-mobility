@@ -33,6 +33,30 @@ public final class GeofenceFixtures {
                 new LinearRing[]{ring(centerLat, centerLon, holeHalf)}));
     }
 
+    /** 45° 기운 정사각형(마름모). 꼭짓점이 중심에서 위아래·좌우로 half. bbox의 네 모서리 쪽은 비어 있다 */
+    public static Geofence diamond(String id, double centerLat, double centerLon, double half) {
+        return new Geofence(id, id, FACTORY.createPolygon(new Coordinate[]{
+                new Coordinate(centerLon, centerLat - half),
+                new Coordinate(centerLon + half, centerLat),
+                new Coordinate(centerLon, centerLat + half),
+                new Coordinate(centerLon - half, centerLat),
+                new Coordinate(centerLon, centerLat - half)
+        }));
+    }
+
+    /** L자(오목) 폴리곤. 정사각형(half)에서 오른쪽 위 4분의 1을 뺐다. 오목한 꼭짓점이 중심(centerLat, centerLon) */
+    public static Geofence lShape(String id, double centerLat, double centerLon, double half) {
+        return new Geofence(id, id, FACTORY.createPolygon(new Coordinate[]{
+                new Coordinate(centerLon - half, centerLat - half),
+                new Coordinate(centerLon + half, centerLat - half),
+                new Coordinate(centerLon + half, centerLat),
+                new Coordinate(centerLon, centerLat),
+                new Coordinate(centerLon, centerLat + half),
+                new Coordinate(centerLon - half, centerLat + half),
+                new Coordinate(centerLon - half, centerLat - half)
+        }));
+    }
+
     private static LinearRing ring(double centerLat, double centerLon, double half) {
         return FACTORY.createLinearRing(new Coordinate[]{
                 new Coordinate(centerLon - half, centerLat - half),
