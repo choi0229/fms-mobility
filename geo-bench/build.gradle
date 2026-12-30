@@ -1,6 +1,7 @@
 // 실험 4: 공간 질의 비교. 나중에 JMH 플러그인(me.champeau.jmh)과 h3, Redis, PostGIS 클라이언트를 추가한다.
 plugins {
     id 'java-library'
+    id 'me.champeau.jmh' version '0.7.4'   // 벤치마크: src/jmh/java, ./gradlew :geo-bench:jmhJar
 }
 
 dependencies {
@@ -10,6 +11,14 @@ dependencies {
     testImplementation 'com.zaxxer:HikariCP:5.1.0'
     testImplementation testFixtures(project(':common'))             // GeofenceIndexContractTest, GeofenceFixtures
     testImplementation 'org.junit.jupiter:junit-jupiter-params'
+
+    jmh 'com.zaxxer:HikariCP:5.1.0'           // PostGIS 벤치마크 연결 풀 (풀 크기 = 스레드 수)
+    jmh 'org.openjdk.jol:jol-core:0.17'       // 인덱스 객체 그래프 크기 (MemoryReport)
+}
+
+jmh {
+    jmhVersion = '1.37'
+    // 실행 설정(fork·반복·스레드·모드)은 jmhJar를 java -jar로 돌릴 때 명령줄로 준다 (bench/geo/bench.sh)
 }
 
 tasks.named('test') {
